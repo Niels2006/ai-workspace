@@ -69,6 +69,45 @@
   }
   .btn.ghost:hover{background:rgba(255,255,255,.08);border-color:var(--line-strong)}
 
+  /* ============ 登录 ============ */
+  #login{z-index:40;
+    background:
+      radial-gradient(ellipse at 50% 26%,rgba(57,230,255,.12),transparent 55%),
+      radial-gradient(ellipse at 72% 88%,rgba(255,122,47,.13),transparent 56%),
+      linear-gradient(180deg,rgba(4,6,12,.88),rgba(4,6,12,.97));}
+  .login-card{width:min(420px,92vw);background:rgba(8,12,20,.92);border:1px solid var(--line);
+    border-radius:24px;padding:30px 28px 24px;box-shadow:0 30px 90px -30px #000;
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);animation:sheetIn .4s cubic-bezier(.2,.8,.3,1) both}
+  .login-brand{font-size:11px;letter-spacing:.5em;color:var(--accent-2);margin-bottom:10px}
+  .login-card h1{font-size:38px;line-height:1;font-weight:900;letter-spacing:-.02em;
+    background:linear-gradient(100deg,#fff 8%,#bcd6ff 46%,#ff9a5c 84%);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .login-sub{margin-top:10px;font-size:12.5px;color:var(--muted);line-height:1.65}
+  .login-tabs{display:flex;gap:6px;margin:20px 0 16px;padding:4px;border-radius:12px;
+    background:rgba(255,255,255,.05);border:1px solid var(--line)}
+  .login-tabs button{flex:1;padding:9px 0;border-radius:9px;font-size:12.5px;color:var(--muted);transition:.2s}
+  .login-tabs button.on{background:linear-gradient(118deg,#ffa14a,#ff5a2b 60%,#ff3d55);color:#1a0a04;font-weight:700}
+  .login-pane{display:flex;flex-direction:column;gap:12px}
+  .login-pane label{display:flex;flex-direction:column;gap:7px;font-size:11.5px;color:var(--muted);letter-spacing:.03em}
+  .login-pane input{padding:11px 13px;border-radius:11px;background:rgba(255,255,255,.06);
+    color:#e9f1ff;border:1px solid rgba(150,200,255,.24);font-size:13px;font-family:inherit;outline:none;
+    transition:border-color .2s,box-shadow .2s}
+  .login-pane input:focus{border-color:rgba(57,230,255,.55);box-shadow:0 0 0 3px rgba(57,230,255,.1)}
+  .login-note{min-height:16px;font-size:11.5px;color:#f9c48f}
+  .login-guest-text{font-size:12.5px;line-height:1.75;color:var(--muted)}
+  .login-btn{width:100%;margin-top:4px}
+  .login-foot{margin-top:16px;font-size:10.5px;line-height:1.6;color:var(--muted-2);text-align:center}
+
+  .account-chip{display:inline-flex;align-items:center;gap:8px;padding:4px 7px 4px 5px;border-radius:999px;
+    background:rgba(255,255,255,.05);border:1px solid var(--line)}
+  .acc-avatar{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+    font-size:12px;font-weight:800;color:#04121a;
+    background:linear-gradient(140deg,#39e6ff,#7c5cff)}
+  .acc-name{font-size:12.5px;font-weight:600;color:#e9f1ff;max-width:110px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .acc-type{font-size:9.5px;letter-spacing:.08em;color:var(--muted-2);
+    padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.06)}
+
   /* ============ 主菜单 ============ */
   #menu{
     background:
@@ -383,6 +422,38 @@
   </div>
 </div>
 
+<!-- 登录 -->
+<div id="login" class="screen hidden">
+  <div class="login-card">
+    <div class="login-brand">VELOCITY RUSH</div>
+    <h1>极速狂飙</h1>
+    <p class="login-sub">登录后进入游戏大厅，可单人竞速，也可创建房间与好友同场对战。</p>
+
+    <div class="login-tabs">
+      <button type="button" data-tab="account" class="on">账号登录</button>
+      <button type="button" data-tab="guest">游客登录</button>
+    </div>
+
+    <div class="login-pane" id="pane-account">
+      <label>昵称
+        <input type="text" id="login-name" maxlength="10" placeholder="输入你的昵称（必填）" autocomplete="username">
+      </label>
+      <label>密码（可选）
+        <input type="password" id="login-pass" maxlength="20" placeholder="留空则免密登录" autocomplete="current-password">
+      </label>
+      <p class="login-note" id="login-note"></p>
+      <button type="button" class="btn primary login-btn" id="btn-login-account">进入游戏大厅</button>
+    </div>
+
+    <div class="login-pane hidden" id="pane-guest">
+      <p class="login-guest-text">游客模式无需注册，系统会随机分配昵称，成绩与设置仅保存在本机。想保留昵称和积分，请使用账号登录。</p>
+      <button type="button" class="btn ghost login-btn" id="btn-login-guest">以游客身份进入</button>
+    </div>
+
+    <p class="login-foot">账号信息仅保存在本机浏览器，不会上传；联机大厅会显示你的昵称。</p>
+  </div>
+</div>
+
 <!-- 主菜单 -->
 <div id="menu" class="screen hidden">
   <div class="menu-shell">
@@ -391,7 +462,12 @@
         <div class="tagline">VELOCITY<span>·</span>RUSH</div>
         <div class="net-bar">
           <span class="online-pill"><i class="net-dot" id="net-dot"></i>在线 <b id="net-online">--</b> 人</span>
-          <label class="name-box">昵称<input type="text" id="inp-name" maxlength="10" placeholder="玩家"></label>
+          <span class="account-chip">
+            <i class="acc-avatar" id="acc-avatar">玩</i>
+            <b class="acc-name" id="acc-name">玩家</b>
+            <i class="acc-type" id="acc-type">账号</i>
+            <button type="button" class="mini-btn" id="btn-logout">退出</button>
+          </span>
         </div>
       </div>
       <h1>极速狂飙</h1>
@@ -2308,6 +2384,7 @@ const el = {
   toast: document.getElementById('toast'),
   minimap: document.getElementById('minimap'),
   boot: document.getElementById('boot'),
+  login: document.getElementById('login'),
   pause: document.getElementById('pause'),
   result: document.getElementById('result'),
   menu: document.getElementById('menu'),
@@ -2885,7 +2962,9 @@ function randomName(){
 }
 
 function netName(){
-  return settings.playerName || NET.name || randomName();
+  if (settings.playerName) return settings.playerName;
+  if (!NET.name) NET.name = randomName();
+  return NET.name;
 }
 
 function loadSupabaseJS(){
@@ -3213,6 +3292,125 @@ function setNetUI(){
 }
 
 /* =========================================================
+   15.8 登录 / 账号
+   ========================================================= */
+const ACCOUNT_KEY = 'velocity-rush-account-v1';
+let account = null;
+let isGuestUser = false;
+
+function loadAccount(){
+  try{
+    const raw = localStorage.getItem(ACCOUNT_KEY);
+    if (!raw) return;
+    const a = JSON.parse(raw);
+    if (a && typeof a.name === 'string' && a.name){
+      account = { name: a.name.slice(0,10), pass: typeof a.pass === 'string' ? a.pass : null };
+    }
+  }catch(e){}
+}
+
+async function hashPass(text){
+  try{
+    const data = new TextEncoder().encode('vr3d:' + text);
+    const buf = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  }catch(e){
+    return 'plain:' + text;
+  }
+}
+
+function showLogin(){
+  el.login.classList.remove('hidden');
+  el.menu.classList.add('hidden');
+  el.hud.classList.add('hidden');
+  el.result.classList.add('hidden');
+  el.pause.classList.add('hidden');
+  el.keys.classList.add('hidden');
+  el.touch.classList.remove('on');
+
+  const nameInp = document.getElementById('login-name');
+  const note = document.getElementById('login-note');
+  if (account){
+    nameInp.value = account.name;
+    note.textContent = account.pass ? '该昵称已设置密码，请输入密码后进入。' : '已保存账号，直接进入即可。';
+    if (account.pass) document.getElementById('login-pass').focus();
+    else nameInp.blur();
+  } else {
+    nameInp.value = '';
+    note.textContent = '';
+    setTimeout(() => nameInp.focus(), 120);
+  }
+}
+
+function switchLoginTab(tab){
+  const guest = tab === 'guest';
+  document.querySelectorAll('.login-tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  document.getElementById('pane-account').classList.toggle('hidden', guest);
+  document.getElementById('pane-guest').classList.toggle('hidden', !guest);
+  document.getElementById('login-note').textContent = '';
+}
+
+function applyAccountChip(){
+  const name = settings.playerName || netName();
+  const av = document.getElementById('acc-avatar');
+  const nm = document.getElementById('acc-name');
+  const tp = document.getElementById('acc-type');
+  if (av) av.textContent = name.slice(0,1).toUpperCase();
+  if (nm) nm.textContent = name;
+  if (tp) tp.textContent = isGuestUser ? '游客' : '账号';
+}
+
+function enterLobby(name, guest){
+  isGuestUser = !!guest;
+  settings.playerName = name;
+  saveSettings();
+  applyAccountChip();
+  el.login.classList.add('hidden');
+  el.menu.classList.remove('hidden');
+  buildMenuUI();
+  resizeCarPreview();
+  trackLobby();
+  setNetUI();
+  toast(guest ? ('游客 ' + name + '，欢迎上车') : ('欢迎回来，' + name));
+}
+
+async function accountLogin(){
+  const nameInp = document.getElementById('login-name');
+  const passInp = document.getElementById('login-pass');
+  const note = document.getElementById('login-note');
+  const name = (nameInp.value || '').trim().slice(0,10);
+  const pass = passInp.value || '';
+
+  if (!name){ note.textContent = '请先输入昵称'; nameInp.focus(); return; }
+  if (name.length < 2){ note.textContent = '昵称至少 2 个字符'; nameInp.focus(); return; }
+  if (pass && pass.length < 4){ note.textContent = '密码至少 4 位，或留空免密'; passInp.focus(); return; }
+
+  if (account && account.name === name && account.pass){
+    if (!pass){ note.textContent = '该昵称已设置密码，请输入密码'; passInp.focus(); return; }
+    const h = await hashPass(pass);
+    if (h !== account.pass){ note.textContent = '密码不正确'; passInp.select(); return; }
+  }
+
+  account = { name: name, pass: pass ? await hashPass(pass) : null };
+  try{ localStorage.setItem(ACCOUNT_KEY, JSON.stringify(account)); }catch(e){}
+  passInp.value = '';
+  enterLobby(name, false);
+}
+
+function guestLogin(){
+  enterLobby(randomName(), true);
+}
+
+function logout(){
+  if (NET.roomCode) leaveRoom(true);
+  if (race.state !== 'menu') quitToMenu();
+  settings.playerName = '';
+  saveSettings();
+  switchLoginTab('account');
+  showLogin();
+}
+
+/* =========================================================
    16. 菜单 UI
    ========================================================= */
 function buildMenuUI(){
@@ -3284,8 +3482,6 @@ function refreshOptionUI(){
   if (wSel) wSel.value = settings.weather;
   const dSel = document.getElementById('sel-diff');
   if (dSel) dSel.value = settings.difficulty;
-  const nameInp = document.getElementById('inp-name');
-  if (nameInp && document.activeElement !== nameInp) nameInp.value = settings.playerName;
 }
 
 function barRow(label, pct, val){
@@ -3384,14 +3580,18 @@ document.getElementById('sel-diff').addEventListener('change', e => {
   settings.difficulty = DIFF_IDS.indexOf(e.target.value) >= 0 ? e.target.value : 'normal';
   saveSettings();
 });
-document.getElementById('inp-name').addEventListener('change', e => {
-  const v = (e.target.value || '').trim().slice(0, 10);
-  settings.playerName = v || randomName();
-  e.target.value = settings.playerName;
-  saveSettings();
-  trackLobby();
-  setNetUI();
+document.querySelectorAll('.login-tabs button').forEach(b => {
+  b.addEventListener('click', () => switchLoginTab(b.dataset.tab));
 });
+document.getElementById('btn-login-account').addEventListener('click', accountLogin);
+document.getElementById('btn-login-guest').addEventListener('click', guestLogin);
+document.getElementById('login-name').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('login-pass').focus();
+});
+document.getElementById('login-pass').addEventListener('keydown', e => {
+  if (e.key === 'Enter') accountLogin();
+});
+document.getElementById('btn-logout').addEventListener('click', logout);
 document.getElementById('btn-room-join').addEventListener('click', () => {
   const v = document.getElementById('inp-room').value.trim();
   joinRoom(v || ('r' + Math.random().toString(36).slice(2, 7)));
@@ -3516,12 +3716,13 @@ function animate(){
    20. 启动
    ========================================================= */
 buildSpeedTicks();
-if (!settings.playerName){ settings.playerName = randomName(); saveSettings(); }
+loadAccount();
 buildMenuUI();
 buildWorld(settings.mapId);
 rebuildMenuCar();
 el.boot.classList.add('hidden');
-el.menu.classList.remove('hidden');
+el.menu.classList.add('hidden');
+showLogin();
 animate();
 initNet();
 
