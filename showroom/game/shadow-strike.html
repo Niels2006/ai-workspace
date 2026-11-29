@@ -560,10 +560,8 @@ window.addEventListener('unhandledrejection', function(e){
   var r = e && e.reason;
   showCrash('运行错误：' + (r && r.message ? r.message : String(r || '未知错误')));
 });
-document.addEventListener('DOMContentLoaded', function(){
-  var btn = document.getElementById('crashReload');
-  if(btn) btn.addEventListener('click', function(){ location.reload(); });
-});
+var crashReloadBtn = document.getElementById('crashReload');
+if(crashReloadBtn) crashReloadBtn.addEventListener('click', function(){ location.reload(); });
 
 
 var MAPS = [
@@ -861,6 +859,7 @@ function saveCfg(){
    引擎加载
    ============================================================ */
 var CDN_LIST = [
+  'three.min.js',
   'https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js',
   'https://unpkg.com/three@0.134.0/build/three.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js'
