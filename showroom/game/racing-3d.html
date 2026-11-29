@@ -163,6 +163,25 @@
   .modal-foot{display:flex;gap:10px;margin-top:18px}
   .modal-foot .btn{flex:1;padding:11px 0;border-radius:11px}
 
+  /* 创建房间：赛道卡片式 */
+  .create-card{width:min(700px,94vw);max-height:88vh;overflow:auto;padding-bottom:20px}
+  .create-top{display:grid;grid-template-columns:1fr 118px 118px;gap:10px;margin-top:16px}
+  .create-top label{display:flex;flex-direction:column;gap:6px;font-size:11.5px;color:var(--muted)}
+  .create-top input,.create-top select{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.06);
+    color:#e9f1ff;border:1px solid rgba(150,200,255,.24);font-size:12.5px;font-family:inherit;outline:none}
+  .create-top input:focus,.create-top select:focus{border-color:rgba(57,230,255,.52)}
+  .create-top select option{background:#0b1220;color:#e6f0ff}
+  .create-tracks-head{display:flex;justify-content:space-between;align-items:center;
+    margin:16px 0 8px;font-size:11.5px;color:var(--muted);letter-spacing:.06em}
+  .create-map-list{display:grid;grid-template-columns:1fr 1fr;gap:7px;max-height:288px;overflow:auto;padding-right:4px}
+  .create-map-list .map-card{padding:7px 10px 7px 7px}
+  .create-map-list .map-card .thumb{width:50px;height:36px}
+  .create-map-list .m-body b{font-size:13.5px}
+  @media (max-width:700px){
+    .create-top{grid-template-columns:1fr}
+    .create-map-list{grid-template-columns:1fr}
+  }
+
   /* ============ 主菜单 ============ */
   #menu{
     background:
@@ -388,7 +407,7 @@
     border:1px solid rgba(150,200,255,.22);font-size:12px;font-family:inherit;outline:none;width:106px}
   .name-box input:focus{border-color:rgba(57,230,255,.55)}
 
-  .menu-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;align-items:stretch}
+  .menu-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
   .opt-grid{display:flex;flex-direction:column;gap:9px}
   .opt-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted)}
   .opt-row select,.opt-row input[type=text],.room-line input{
@@ -572,15 +591,13 @@
 
 <!-- 创建房间 -->
 <div class="modal-mask hidden" id="create-modal">
-  <div class="modal-card">
+  <div class="modal-card create-card">
     <h2>创建房间</h2>
-    <p class="m-sub">设置本房间的赛道与难度，创建后由你担任房主并发车。</p>
-    <div class="modal-body">
+    <p class="m-sub">选择赛道并设置难度，创建后由你担任房主并发车。</p>
+
+    <div class="create-top">
       <label>房间号
         <input type="text" id="create-code" maxlength="12" placeholder="留空自动生成">
-      </label>
-      <label>地图
-        <select id="create-map"></select>
       </label>
       <label>难度
         <select id="create-diff">
@@ -594,6 +611,14 @@
         </select>
       </label>
     </div>
+
+    <div class="create-tracks-head">
+      <span>赛道</span>
+      <span class="panel-meta" id="create-map-count">8 条可选</span>
+    </div>
+    <div class="create-map-list" id="create-map-list"></div>
+    <select id="create-map" class="hidden"></select>
+
     <div class="modal-foot">
       <button class="btn ghost" data-close-modal="create-modal">取消</button>
       <button class="btn primary" id="btn-create-confirm">创建并进入</button>
@@ -668,25 +693,6 @@
           </div>
         </div>
         <p class="panel-note">AI 数量、天气与难度作用于单机比赛；进入房间后由房主统一配置。</p>
-      </section>
-
-      <section class="panel">
-        <div class="panel-head">
-          <h2>联机房间</h2>
-          <span class="panel-meta" id="room-state">未加入</span>
-        </div>
-        <div class="room-box">
-          <div class="room-line">
-            <input type="text" id="inp-room" maxlength="12" placeholder="房间号，如 abc123">
-            <button class="mini-btn" id="btn-room-join">加入</button>
-          </div>
-          <div class="room-line">
-            <button class="mini-btn accent" id="btn-room-create">创建新房间</button>
-            <button class="mini-btn" id="btn-room-leave" disabled>退出房间</button>
-          </div>
-          <div class="members" id="room-members"></div>
-          <p class="panel-note" id="room-note">同房间玩家实时同场竞速；房主按下「开始比赛」后全场同步发车。</p>
-        </div>
       </section>
 
       <section class="panel">
@@ -3764,17 +3770,48 @@ function logout(){
 }
 
 /* ---------- 大厅操作 ---------- */
+function renderCreateTracks(){
+  const sel = document.getElementById('create-map');
+  const list = document.getElementById('create-map-list');
+  if (!sel || !list) return;
+  sel.innerHTML = MAPS.map(mp => '<option value="' + mp.id + '">' + mp.name + '</option>').join('');
+  sel.value = settings.mapId;
+
+  list.innerHTML = '';
+  MAPS.forEach(m => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'map-card' + (m.id === settings.mapId ? ' selected' : '');
+    card.style.setProperty('--c1', m.accent);
+    card.style.setProperty('--c2', m.accent2);
+    const best = settings.best[m.id];
+    card.innerHTML =
+      '<span class="thumb"></span>' +
+      '<span class="m-body"><b>' + m.name + '</b><em>' + m.en + '</em>' +
+      '<span class="m-meta">' + (m.lengthM/1000).toFixed(2) + ' km · 难度 ' +
+      '★'.repeat(m.difficulty) + '☆'.repeat(3 - m.difficulty) +
+      (best ? ' · 最佳 ' + fmtTime(best) : '') +
+      '</span></span>';
+    card.addEventListener('click', () => {
+      sel.value = m.id;
+      [].forEach.call(list.querySelectorAll('.map-card'), c => c.classList.toggle('selected', c === card));
+    });
+    list.appendChild(card);
+  });
+
+  const count = document.getElementById('create-map-count');
+  if (count) count.textContent = MAPS.length + ' 条可选';
+}
+
 function openModal(id){
   const m = document.getElementById(id);
   if (!m) return;
   m.classList.remove('hidden');
   if (id === 'create-modal'){
     document.getElementById('create-code').value = 'r' + Math.random().toString(36).slice(2,7);
-    const sel = document.getElementById('create-map');
-    sel.innerHTML = MAPS.map(mp => '<option value="' + mp.id + '">' + mp.name + '</option>').join('');
-    sel.value = settings.mapId;
     document.getElementById('create-diff').value = settings.difficulty;
     document.getElementById('create-weather').value = settings.weather;
+    renderCreateTracks();
   }
 }
 
@@ -4014,16 +4051,6 @@ document.getElementById('login-pass').addEventListener('keydown', e => {
   if (e.key === 'Enter') accountLogin();
 });
 document.getElementById('btn-logout').addEventListener('click', logout);
-document.getElementById('btn-room-join').addEventListener('click', () => {
-  const v = document.getElementById('inp-room').value.trim();
-  joinRoom(v || ('r' + Math.random().toString(36).slice(2, 7)));
-});
-document.getElementById('btn-room-create').addEventListener('click', () => {
-  const code = 'r' + Math.random().toString(36).slice(2, 7);
-  document.getElementById('inp-room').value = code;
-  joinRoom(code);
-});
-document.getElementById('btn-room-leave').addEventListener('click', () => leaveRoom(false));
 
 /* 大厅 */
 document.getElementById('btn-lobby-create').addEventListener('click', () => openModal('create-modal'));
