@@ -121,8 +121,14 @@
     background:linear-gradient(100deg,#fff 8%,#bcd6ff 48%,#ff9a5c 86%);
     -webkit-background-clip:text;background-clip:text;color:transparent}
   .lobby-head .sub{margin-top:8px;font-size:12px;color:var(--muted)}
-  .lobby-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .lobby-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
   .lobby-actions .btn{padding:13px 0;font-size:13.5px;border-radius:13px}
+  .room-search{display:flex;align-items:center;gap:8px;margin-top:12px}
+  .room-search input{flex:1;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.06);
+    color:#e9f1ff;border:1px solid rgba(150,200,255,.24);font-size:12px;font-family:inherit;outline:none;
+    letter-spacing:.08em;text-transform:lowercase}
+  .room-search input:focus{border-color:rgba(57,230,255,.5)}
+  .room-search .hint{font-size:10.5px;color:var(--muted-2);white-space:nowrap}
   .room-table{display:flex;flex-direction:column;gap:6px}
   .room-head,.room-row{display:grid;grid-template-columns:98px 1.4fr 74px 70px 88px 68px;
     gap:10px;align-items:center;padding:9px 12px;border-radius:10px;font-size:11.5px}
@@ -528,7 +534,6 @@
     <div class="lobby-actions">
       <button class="btn primary" id="btn-lobby-create">创建房间</button>
       <button class="btn ghost" id="btn-lobby-solo">单人模式</button>
-      <button class="btn ghost" id="btn-lobby-join">输入房间号</button>
       <button class="btn ghost" id="btn-lobby-keys">键位设置</button>
     </div>
 
@@ -543,6 +548,11 @@
         </div>
         <div id="room-list"></div>
       </div>
+      <div class="room-search">
+        <input type="text" id="room-search-input" maxlength="12" placeholder="输入房间号搜索并加入，例如 r3k9x">
+        <button class="mini-btn accent" id="btn-room-search">搜索</button>
+        <span class="hint" id="room-search-hint"></span>
+      </div>
     </section>
 
     <div class="lobby-bottom">
@@ -556,23 +566,6 @@
         <div class="lb-list" id="lobby-me-stats"></div>
         <p class="panel-note">积分保存在本机，联机大厅会向其他玩家展示你的昵称与积分。</p>
       </section>
-    </div>
-  </div>
-</div>
-
-<!-- 输入房间号 -->
-<div class="modal-mask hidden" id="join-modal">
-  <div class="modal-card">
-    <h2>加入房间</h2>
-    <p class="m-sub">输入好友分享的房间号，即可进入同一场房间。</p>
-    <div class="modal-body">
-      <label>房间号
-        <input type="text" id="join-code" maxlength="12" placeholder="例如 r3k9x">
-      </label>
-    </div>
-    <div class="modal-foot">
-      <button class="btn ghost" data-close-modal="join-modal">取消</button>
-      <button class="btn primary" id="btn-join-confirm">加入</button>
     </div>
   </div>
 </div>
@@ -2435,18 +2428,39 @@ function stepAI(ai, dt){
 
   ai.wheels.forEach(w => { w.spin.rotation.x -= ai.speed*dt/0.46; });
 
-  /* 与玩家碰撞 */
+  /* 与玩家碰撞：与护栏同样的法向/切向处理，撞车后可继续贴车滑行/超车，
+     不再整车减速导致“贴住另一辆车就动不了” */
   const p = race.player;
   if (p){
     const dx = p.pos.x - ai.mesh.position.x;
     const dz = p.pos.z - ai.mesh.position.z;
     const d = Math.sqrt(dx*dx + dz*dz);
-    if (d > 0.001 && d < 3.5){
-      const push = (3.5-d) * 0.55;
-      p.pos.x += dx/d*push;
-      p.pos.z += dz/d*push;
-      p.vel.multiplyScalar(0.95);
-      ai.speed *= 0.985;
+    const R = 3.4;
+    if (d > 0.001 && d < R){
+      const nx = dx/d, nz = dz/d;
+      /* 位置分离，避免穿模 */
+      p.pos.x += nx * (R - d) * 0.7;
+      p.pos.z += nz * (R - d) * 0.7;
+
+      /* 沿碰撞法线的相对速度：<0 表示正撞向对方 */
+      const vn = p.vel.x*nx + p.vel.z*nz;
+      const tx = -nz, tz = nx;
+      const vt = p.vel.x*tx + p.vel.z*tz;
+
+      if (vn < 0){
+        /* 法向反弹（恢复系数 0.3）+ 切向轻微摩擦，保留大部分沿车身的动能 */
+        p.vel.x -= nx * vn * 1.3;
+        p.vel.z -= nz * vn * 1.3;
+        p.vel.x -= tx * vt * 0.12;
+        p.vel.z -= tz * vt * 0.12;
+        if (-vn > 5 && race.hitT <= 0.02) triggerHit();
+        /* AI 被撞后略微减速，但不会停死 */
+        ai.speed = Math.max(ai.speed * (1 - Math.min(0.25, -vn * 0.012)), ai.base * 0.55);
+      } else {
+        /* 已经在分离：只留极小摩擦，防止贴车抖动 */
+        p.vel.x -= tx * vt * 0.03;
+        p.vel.z -= tz * vt * 0.03;
+      }
     }
   }
 }
@@ -3762,11 +3776,6 @@ function openModal(id){
     document.getElementById('create-diff').value = settings.difficulty;
     document.getElementById('create-weather').value = settings.weather;
   }
-  if (id === 'join-modal'){
-    const inp = document.getElementById('join-code');
-    inp.value = '';
-    setTimeout(() => inp.focus(), 100);
-  }
 }
 
 function closeModal(id){
@@ -3791,12 +3800,27 @@ function confirmCreate(){
   toast('房间 ' + code + ' 已创建，等待其他玩家加入');
 }
 
-function confirmJoin(){
-  if (NET.mode !== 'on'){ toast('联机服务连接中，请稍候'); return; }
-  const code = (document.getElementById('join-code').value || '').trim();
-  if (!code){ toast('请输入房间号'); return; }
-  closeModal('join-modal');
+function searchRoom(){
+  const inp = document.getElementById('room-search-input');
+  const hint = document.getElementById('room-search-hint');
+  const code = (inp.value || '').trim().toLowerCase().replace(/[^a-z0-9\-_]/g, '').slice(0,12);
+  if (!code){ if (hint) hint.textContent = '请输入房间号'; inp.focus(); return; }
+  if (NET.mode !== 'on'){ if (hint) hint.textContent = '联机服务连接中，请稍候'; return; }
+
+  const found = NET.rooms.find(r => r.code === code);
+  if (found){
+    if (hint) hint.textContent = '找到房间，正在进入…';
+    joinRoom(code);
+    showMenu();
+    return;
+  }
+  /* 列表里没搜到（可能刚创建或广播延迟），仍尝试直接加入 */
+  if (hint) hint.textContent = '列表中未找到，正在尝试直接加入…';
   joinRoom(code);
+  setTimeout(() => {
+    const h2 = document.getElementById('room-search-hint');
+    if (h2 && !document.getElementById('menu').classList.contains('hidden')) h2.textContent = '';
+  }, 1500);
   showMenu();
 }
 
@@ -4004,14 +4028,16 @@ document.getElementById('btn-room-leave').addEventListener('click', () => leaveR
 /* 大厅 */
 document.getElementById('btn-lobby-create').addEventListener('click', () => openModal('create-modal'));
 document.getElementById('btn-lobby-solo').addEventListener('click', enterSolo);
-document.getElementById('btn-lobby-join').addEventListener('click', () => openModal('join-modal'));
+document.getElementById('btn-room-search').addEventListener('click', searchRoom);
+document.getElementById('room-search-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') searchRoom();
+});
 document.getElementById('btn-lobby-keys').addEventListener('click', () => {
   el.keys.classList.remove('hidden');
   buildKeyUI();
 });
 document.getElementById('btn-lobby-logout').addEventListener('click', logout);
 document.getElementById('btn-create-confirm').addEventListener('click', confirmCreate);
-document.getElementById('btn-join-confirm').addEventListener('click', confirmJoin);
 document.getElementById('btn-menu-lobby').addEventListener('click', () => {
   if (NET.roomCode) leaveRoom(true);
   showLobby();
@@ -4019,13 +4045,8 @@ document.getElementById('btn-menu-lobby').addEventListener('click', () => {
 document.querySelectorAll('[data-close-modal]').forEach(b => {
   b.addEventListener('click', () => closeModal(b.dataset.closeModal));
 });
-['create-modal','join-modal'].forEach(mid => {
-  const m = document.getElementById(mid);
-  m.addEventListener('click', e => { if (e.target === m) closeModal(mid); });
-});
-document.getElementById('join-code').addEventListener('keydown', e => {
-  if (e.key === 'Enter') confirmJoin();
-});
+const createModalEl = document.getElementById('create-modal');
+createModalEl.addEventListener('click', e => { if (e.target === createModalEl) closeModal('create-modal'); });
 document.getElementById('room-list').addEventListener('click', e => {
   const row = e.target.closest('.room-row');
   if (!row) return;
