@@ -165,7 +165,7 @@
 
   /* 创建房间：赛道卡片式 */
   .create-card{width:min(700px,94vw);max-height:88vh;overflow:auto;padding-bottom:20px}
-  .create-top{display:grid;grid-template-columns:1fr 118px 118px;gap:10px;margin-top:16px}
+  .create-top{display:grid;grid-template-columns:1fr 108px 108px 96px;gap:10px;margin-top:16px}
   .create-top label{display:flex;flex-direction:column;gap:6px;font-size:11.5px;color:var(--muted)}
   .create-top input,.create-top select{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.06);
     color:#e9f1ff;border:1px solid rgba(150,200,255,.24);font-size:12.5px;font-family:inherit;outline:none}
@@ -203,12 +203,14 @@
   @keyframes shine{to{background-position:200% center}}
   .menu-head p{margin-top:12px;font-size:14px;color:var(--muted);letter-spacing:.04em}
 
-  /* 菜单主区三栏：左=赛道(缩小放边上) 中=赛车(C位放大) 右=设置/排行榜 */
+  /* 菜单主区三栏：左=赛道(缩小放边上) 中=赛车(C位放大) 右=房间/设置/排行榜 */
   .menu-grid{display:grid;gap:18px;align-items:stretch;
     grid-template-columns:300px minmax(0,1fr) 300px;
     grid-template-areas:"track car opt" "track car lb"}
+  .menu-grid.in-room{grid-template-areas:"track car room" "track car opt" "track car lb"}
   .menu-grid .track-side{grid-area:track}
   .menu-grid .car-center{grid-area:car}
+  .menu-grid .room-panel{grid-area:room}
   .menu-grid .opt-panel{grid-area:opt}
   .menu-grid .lb-panel{grid-area:lb}
   .panel{
@@ -433,27 +435,38 @@
   .room-box{display:flex;flex-direction:column;gap:9px}
   .room-line{display:flex;gap:8px}
   .room-line input{flex:1;min-width:0;letter-spacing:.12em;text-transform:lowercase}
-  .members{display:flex;flex-wrap:wrap;gap:6px;min-height:24px;margin-top:2px}
-  .member-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11px;
-    background:rgba(57,230,255,.10);border:1px solid rgba(57,230,255,.3);color:#bff3ff;max-width:132px;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .member-chip.host{background:rgba(255,176,62,.14);border-color:rgba(255,176,62,.45);color:#ffd79a}
-  .member-chip.me{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
-
-  /* 菜单内房间成员条：进房/建房后显示 */
-  .room-bar{margin-bottom:14px;padding:12px 13px;border-radius:14px;
-    background:linear-gradient(180deg,rgba(57,230,255,.10),rgba(255,255,255,.02));
-    border:1px solid rgba(57,230,255,.24)}
-  .room-bar.host{background:linear-gradient(180deg,rgba(255,176,62,.12),rgba(255,255,255,.02));
-    border-color:rgba(255,176,62,.4)}
-  .rb-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
-  .rb-title{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);letter-spacing:.06em}
-  .rb-title b{color:#dff3ff;font-size:13px;letter-spacing:.16em}
-  .rb-dot{width:8px;height:8px;border-radius:50%;background:#39e6ff;box-shadow:0 0 8px #39e6ff;animation:rbdot 1.6s infinite}
-  .room-bar.host .rb-dot{background:#ffb03e;box-shadow:0 0 8px #ffb03e}
+  /* 房间成员卡：独立模块，显示成员信息与准备状态 */
+  .room-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+  .rb-title{display:inline-flex;align-items:center;gap:7px;font-size:11px;color:var(--muted-2);min-width:0}
+  .rb-title b{color:#dff3ff;font-size:12.5px;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rb-dot{width:8px;height:8px;border-radius:50%;background:#39e6ff;box-shadow:0 0 8px #39e6ff;
+    animation:rbdot 1.6s infinite;flex:0 0 auto}
+  .room-panel.host .rb-dot{background:#ffb03e;box-shadow:0 0 8px #ffb03e}
   @keyframes rbdot{0%,100%{opacity:1}50%{opacity:.35}}
-  .room-bar .members{margin-top:0}
-  .room-bar .panel-note{margin:8px 0 0}
+  .member-list{display:flex;flex-direction:column;gap:6px;margin:10px 0 9px;max-height:236px;overflow:auto;padding-right:2px}
+  .member-row{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+  .member-row.host{background:rgba(255,176,62,.10);border-color:rgba(255,176,62,.32)}
+  .member-row.me{box-shadow:inset 0 0 0 1px rgba(57,230,255,.35)}
+  .mr-avatar{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:0 0 auto;
+    font-size:11px;font-weight:700;background:linear-gradient(135deg,rgba(57,230,255,.26),rgba(90,140,255,.24));color:#cdf1ff}
+  .member-row.host .mr-avatar{background:linear-gradient(135deg,rgba(255,176,62,.32),rgba(255,90,43,.24));color:#ffe0b0}
+  .mr-main{flex:1;min-width:0}
+  .mr-name{display:block;font-size:12px;color:#e7f2ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mr-sub{display:block;font-size:10px;color:var(--muted-2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mr-tag{flex:0 0 auto;font-size:10px;padding:2px 7px;border-radius:999px;border:1px solid transparent}
+  .mr-tag.host{background:rgba(255,176,62,.18);border-color:rgba(255,176,62,.4);color:#ffce8a}
+  .mr-tag.me{background:rgba(57,230,255,.16);border-color:rgba(57,230,255,.4);color:#a9f0ff}
+  .mr-tag.ai{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);color:var(--muted-2)}
+  .member-row.ai{opacity:.62;border-style:dashed;background:transparent}
+  .member-row.ai .mr-avatar{background:rgba(255,255,255,.07);color:var(--muted-2);font-size:9.5px}
+  .mr-ready{flex:0 0 auto;font-size:10px;padding:2px 7px;border-radius:999px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--muted)}
+  .mr-ready.ok{background:rgba(74,222,128,.16);border-color:rgba(74,222,128,.45);color:#8bf0ae}
+  .room-actions{margin-top:2px}
+  .ready-btn{width:100%;padding:9px 0;border-radius:10px;font-size:12px}
+  .ready-btn.on{background:rgba(74,222,128,.18);border:1px solid rgba(74,222,128,.5);color:#8bf0ae;box-shadow:none}
+  .room-panel .panel-note{margin:9px 0 0}
   .mini-btn{padding:7px 13px;border-radius:9px;font-size:11.5px;font-weight:600;
     background:rgba(255,255,255,.06);border:1px solid var(--line);color:#dce9ff;white-space:nowrap;
     transition:background .2s,opacity .2s}
@@ -487,11 +500,13 @@
   @media (max-width:1080px){
     .menu-grid{grid-template-columns:280px minmax(0,1fr);
       grid-template-areas:"track car" "opt car" "lb lb"}
+    .menu-grid.in-room{grid-template-areas:"track car" "room car" "opt car" "lb lb"}
     .track-side .map-list{max-height:340px}
     #car-preview{height:240px}
   }
   @media (max-width:700px){
     .menu-grid{grid-template-columns:1fr;grid-template-areas:"track" "car" "opt" "lb"}
+    .menu-grid.in-room{grid-template-areas:"track" "car" "room" "opt" "lb"}
     .track-side .map-list{max-height:230px}
     #car-preview{height:200px}
     .menu-head h1{font-size:44px}
@@ -644,6 +659,13 @@
           <option value="rain">雨战</option><option value="snow">飘雪</option><option value="fog">浓雾</option>
         </select>
       </label>
+      <label>人数上限
+        <select id="create-max">
+          <option value="2">2 人</option><option value="3">3 人</option><option value="4">4 人</option>
+          <option value="5">5 人</option><option value="6">6 人</option><option value="7">7 人</option>
+          <option value="8">8 人</option>
+        </select>
+      </label>
     </div>
 
     <div class="create-tracks-head">
@@ -696,28 +718,35 @@
           <h2>赛车</h2>
           <span class="panel-meta" id="car-meta">6 台可选</span>
         </div>
-        <!-- 房间成员信息：进入 / 创建房间后显示 -->
-        <div class="room-bar hidden" id="menu-room-bar">
-          <div class="rb-top">
-            <span class="rb-title"><i class="rb-dot"></i>房间 <b id="room-state">未加入</b></span>
-            <button type="button" class="mini-btn" id="btn-room-leave">离开房间</button>
-          </div>
-          <div class="members" id="room-members"></div>
-          <p class="panel-note" id="room-note"></p>
-        </div>
         <div class="car-list" id="car-list"></div>
         <canvas id="car-preview"></canvas>
         <div class="stat-panel" id="stat-panel"></div>
       </section>
 
-      <!-- 右侧栏：比赛设置 + 排行榜 -->
+      <!-- 右侧栏：房间成员 + 比赛设置 + 排行榜 -->
+      <section class="panel room-panel hidden" id="room-panel">
+        <div class="panel-head">
+          <h2>房间成员</h2>
+          <span class="panel-meta" id="room-count">1 / 6</span>
+        </div>
+        <div class="room-top">
+          <span class="rb-title"><i class="rb-dot"></i><b id="room-state">未加入</b></span>
+          <button type="button" class="mini-btn" id="btn-room-leave">离开</button>
+        </div>
+        <div class="member-list" id="room-members"></div>
+        <div class="room-actions" id="room-actions">
+          <button type="button" class="btn primary ready-btn" id="btn-room-ready">准备</button>
+        </div>
+        <p class="panel-note" id="room-note"></p>
+      </section>
+
       <section class="panel opt-panel">
         <div class="panel-head">
           <h2>比赛设置</h2>
           <span class="panel-meta" id="opt-meta">单机</span>
         </div>
         <div class="opt-grid">
-          <div class="opt-row"><span>AI 对手</span>
+          <div class="opt-row" id="opt-ai-row"><span>AI 对手</span>
             <select id="sel-ai">
               <option value="0">0 台</option><option value="1">1 台</option><option value="2">2 台</option>
               <option value="3">3 台</option><option value="4">4 台</option><option value="5">5 台</option>
@@ -736,7 +765,7 @@
             </select>
           </div>
         </div>
-        <p class="panel-note">AI 数量、天气与难度作用于单机比赛；进入房间后由房主统一配置。</p>
+        <p class="panel-note" id="opt-note">AI 数量、天气与难度作用于单机比赛；进入房间后由房主统一配置。</p>
       </section>
 
       <section class="panel lb-panel">
@@ -2234,9 +2263,12 @@ function initRaceWorld(){
     const tmp = others[i]; others[i] = others[j]; others[j] = tmp;
   }
 
-  /* 动态发车格：单机时玩家在最后一排、AI 依次排开；联机时按房间成员顺序取格 */
-  const aiN = race.online ? 0 : clamp(settings.aiCount|0, 0, AI_MAX);
+  /* 动态发车格：单机时玩家在最后一排、AI 依次排开；
+     联机时真人按成员顺序取格，剩余空位由 AI 补齐到「人数上限」 */
   const humanN = race.online ? Math.max(1, NET.memberList.length) : 1;
+  const aiN = race.online
+    ? clamp((NET.roomMax|0) - humanN, 0, AI_MAX)
+    : clamp(settings.aiCount|0, 0, AI_MAX);
   const total = aiN + humanN;
   const slots = [];
   for (let i=0;i<total;i++){
@@ -2251,11 +2283,15 @@ function initRaceWorld(){
   let mySlot = 0;
   if (race.online){
     const mi = NET.memberList.findIndex(m => m.id === NET.myId);
-    if (mi >= 0 && mi < total) mySlot = mi;
+    if (mi >= 0 && mi < humanN) mySlot = mi;
   }
 
   const free = [];
-  for (let i=0;i<total;i++){ if (i !== mySlot) free.push(i); }
+  if (race.online){
+    for (let i=humanN;i<total;i++) free.push(i);
+  } else {
+    for (let i=0;i<total;i++){ if (i !== mySlot) free.push(i); }
+  }
 
   race.player = createPlayerState(def, slots[mySlot].p, slots[mySlot].lat);
   race.ais = [];
@@ -2836,6 +2872,7 @@ function startRace(cfg){
     if (MAPS.some(m => m.id === cfg.map)) settings.mapId = cfg.map;
     if (WEATHER_IDS.indexOf(cfg.weather) >= 0) settings.weather = cfg.weather;
     if (DIFF_IDS.indexOf(cfg.diff) >= 0) settings.difficulty = cfg.diff;
+    if (Number.isFinite(cfg.max)) NET.roomMax = clamp(cfg.max|0, 2, 8);
   }
   ensureAudio();
   closeAllScreens();
@@ -2878,7 +2915,11 @@ function onStartClick(){
       toast('等待房主开始比赛');
       return;
     }
-    sendRoom('cfg', {map: settings.mapId, weather: settings.weather, diff: settings.difficulty});
+    if (!allMembersReady()){
+      toast('还有玩家未准备');
+      return;
+    }
+    sendRoom('cfg', {map: settings.mapId, weather: settings.weather, diff: settings.difficulty, max: NET.roomMax});
     startRace();
     return;
   }
@@ -3172,6 +3213,8 @@ const NET = {
   memberList: [],
   roomCode: '',
   isHost: false,
+  myReady: false,
+  roomMax: 6,
   lastSent: 0,
   finList: []
 };
@@ -3263,12 +3306,18 @@ function joinLobby(){
   ch.on('broadcast', { event: 'roominfo' }, m => {
     const r = (m && m.payload) || {};
     if (!r.code || r.id === NET.myId) return;
+    /* 已在该房间内：同步房主的人数上限 */
+    if (r.code === NET.roomCode && !NET.isHost && r.max){
+      const mx = clamp(r.max|0, 2, 8);
+      if (mx !== NET.roomMax){ NET.roomMax = mx; setNetUI(); }
+    }
     NET.roomMap.set(r.code, {
       code: String(r.code),
       map: r.map || '未知赛道',
       diff: r.diff || '标准',
       weather: r.weather || '晴朗',
       n: r.n || 1,
+      max: clamp(r.max|0, 2, 8),
       state: r.state === 'racing' ? 'racing' : 'waiting',
       seenAt: Date.now()
     });
@@ -3319,6 +3368,7 @@ function broadcastRoomInfo(){
         diff: DIFF_NAMES[settings.difficulty] || settings.difficulty,
         weather: WEATHER_NAMES[settings.weather] || settings.weather,
         n: Math.max(1, NET.memberList.length),
+        max: clamp(NET.roomMax|0, 2, 8),
         state: racing ? 'racing' : 'waiting',
         ts: Date.now()
       }
@@ -3382,8 +3432,11 @@ function joinRoom(code){
   leaveRoom(true);
   NET.roomCode = code;
   NET.isHost = false;
+  NET.myReady = false;
   NET.memberList = [];
   NET.finList = [];
+  const known = NET.roomMap.get(code);
+  if (known && known.max) NET.roomMax = clamp(known.max|0, 2, 8);
 
   const ch = NET.room = NET.sb.channel(ROOM_PREFIX + code, {
     config: { broadcast: { self: false }, presence: { key: NET.myId } }
@@ -3403,7 +3456,7 @@ function joinRoom(code){
   });
   ch.subscribe(status => {
     if (status === 'SUBSCRIBED'){
-      try{ ch.track({ id: NET.myId, name: netName(), car: settings.carId }); }catch(e){}
+      try{ ch.track({ id: NET.myId, name: netName(), car: settings.carId, ready: NET.myReady }); }catch(e){}
       sendRoom('hello', { id: NET.myId, name: netName(), car: settings.carId });
       /* 房间信息由 presence sync 统一上报，避免与订阅回调的先后顺序互相覆盖 */
       setTimeout(() => { if (NET.room === ch) trackLobby(); }, 600);
@@ -3427,6 +3480,7 @@ function leaveRoom(silent){
   NET.room = null;
   NET.roomCode = '';
   NET.isHost = false;
+  NET.myReady = false;
   NET.memberList = [];
   NET.finList = [];
   clearPeerMeshes();
@@ -3439,11 +3493,18 @@ function onRoomMsg(ev, data){
   if (!data) return;
   if (ev === 'cfg'){
     if (NET.isHost) return;
-    startRace({ map: data.map, weather: data.weather, diff: data.diff });
+    if (Number.isFinite(data.max)) NET.roomMax = clamp(data.max|0, 2, 8);
+    startRace({ map: data.map, weather: data.weather, diff: data.diff, max: data.max });
     toast('房主发车！');
     return;
   }
   if (data.id === NET.myId) return;
+  if (ev === 'ready'){
+    const m = NET.memberList.find(x => x.id === data.id);
+    if (m) m.ready = !!data.ready;
+    setNetUI();
+    return;
+  }
   if (ev === 'st'){
     const pr = ensurePeer(data.id, data.n, data.c);
     if (!pr) return;
@@ -3463,9 +3524,27 @@ function onRoomMsg(ev, data){
   if (ev === 'hello'){
     ensurePeer(data.id, data.name, data.car);
     if (NET.isHost && (race.state === 'race' || race.state === 'countdown')){
-      sendRoom('cfg', { map: settings.mapId, weather: settings.weather, diff: settings.difficulty });
+      sendRoom('cfg', { map: settings.mapId, weather: settings.weather, diff: settings.difficulty, max: NET.roomMax });
     }
   }
+}
+
+/* 切换准备状态（非房主）：presence 与 broadcast 双通道同步 */
+function toggleReady(){
+  if (!NET.roomCode) return;
+  NET.myReady = !NET.myReady;
+  try{
+    NET.room.track({ id: NET.myId, name: netName(), car: settings.carId, ready: NET.myReady });
+  }catch(e){}
+  sendRoom('ready', { id: NET.myId, name: netName(), ready: NET.myReady });
+  const me = NET.memberList.find(m => m.id === NET.myId);
+  if (me) me.ready = NET.myReady;
+  setNetUI();
+}
+
+/* 房主发车条件：除房主外的真人均已准备 */
+function allMembersReady(){
+  return NET.memberList.every((m, i) => i === 0 || !!m.ready);
 }
 
 /* ---------- 远程玩家车辆 ---------- */
@@ -3586,35 +3665,88 @@ function setNetUI(){
   const roomState = document.getElementById('room-state');
   if (roomState) roomState.textContent = NET.roomCode ? ('房间 ' + NET.roomCode) : '未加入';
 
-  /* 菜单内房间成员条：进入 / 创建房间后显示，房主身份高亮 */
-  const roomBar = document.getElementById('menu-room-bar');
-  if (roomBar){
-    roomBar.classList.toggle('hidden', !NET.roomCode);
-    roomBar.classList.toggle('host', !!NET.roomCode && NET.isHost);
+  /* 房间成员卡：进入 / 创建房间后显示，房主身份高亮 */
+  const roomPanel = document.getElementById('room-panel');
+  if (roomPanel){
+    roomPanel.classList.toggle('hidden', !NET.roomCode);
+    roomPanel.classList.toggle('host', !!NET.roomCode && NET.isHost);
   }
+  const menuGrid = document.querySelector('.menu-grid');
+  if (menuGrid) menuGrid.classList.toggle('in-room', !!NET.roomCode);
+  const roomCountEl = document.getElementById('room-count');
+  if (roomCountEl) roomCountEl.textContent = NET.roomCode
+    ? (Math.max(1, NET.memberList.length) + ' / ' + NET.roomMax + ' 人') : '--';
 
   const optMeta = document.getElementById('opt-meta');
   if (optMeta) optMeta.textContent = NET.roomCode ? (NET.isHost ? '房主' : '房间成员') : '单机';
 
+  /* 房间内隐藏 AI 数量（由人数上限自动补齐），单机保留 */
+  const aiRow = document.getElementById('opt-ai-row');
+  if (aiRow) aiRow.classList.toggle('hidden', !!NET.roomCode);
+  const optNote = document.getElementById('opt-note');
+  if (optNote) optNote.textContent = NET.roomCode
+    ? '房间内 AI 由「人数上限 − 真人玩家」自动补齐，无需手动设置。'
+    : 'AI 数量、天气与难度作用于单机比赛。';
+
   const members = document.getElementById('room-members');
   if (members){
-    if (!NET.memberList.length){
+    if (!NET.roomCode){
+      members.innerHTML = '';
+    } else if (!NET.memberList.length){
       members.innerHTML = '<span class="panel-note" style="margin:0">暂无成员</span>';
     } else {
-      members.innerHTML = NET.memberList.map((m,i) =>
-        '<span class="member-chip' + (i === 0 ? ' host' : '') + (m.id === NET.myId ? ' me' : '') + '">' +
-        escapeHtml(m.name || '玩家') + '</span>'
-      ).join('');
+      const humanHtml = NET.memberList.map((m, i) => {
+        const isHost = i === 0;
+        const isMe = m.id === NET.myId;
+        const carDef = CARS.find(c => c.id === m.car);
+        const ready = isHost || !!m.ready;
+        return '<div class="member-row' + (isHost ? ' host' : '') + (isMe ? ' me' : '') + '">' +
+          '<span class="mr-avatar">' + escapeHtml((m.name || '玩').slice(0, 1)) + '</span>' +
+          '<span class="mr-main"><b class="mr-name">' + escapeHtml(m.name || '玩家') + '</b>' +
+          '<em class="mr-sub">' + escapeHtml(carDef ? carDef.name : '未选车') + '</em></span>' +
+          (isHost ? '<span class="mr-tag host">房主</span>' : (isMe ? '<span class="mr-tag me">我</span>' : '')) +
+          '<span class="mr-ready' + (ready ? ' ok' : '') + '">' + (ready ? '已准备' : '未准备') + '</span>' +
+        '</div>';
+      }).join('');
+      /* 真人不足「人数上限」时，空位显示为 AI 补齐 */
+      const aiFill = Math.max(0, clamp(NET.roomMax|0, 2, 8) - NET.memberList.length);
+      let aiHtml = '';
+      for (let i = 0; i < aiFill; i++){
+        aiHtml += '<div class="member-row ai">' +
+          '<span class="mr-avatar">AI</span>' +
+          '<span class="mr-main"><b class="mr-name">AI 车手</b><em class="mr-sub">真人不足时自动补齐</em></span>' +
+          '<span class="mr-tag ai">AI</span>' +
+        '</div>';
+      }
+      members.innerHTML = humanHtml + aiHtml;
     }
   }
+
+  /* 准备按钮：仅非房主可见 */
+  const actions = document.getElementById('room-actions');
+  if (actions) actions.classList.toggle('hidden', !NET.roomCode || NET.isHost);
+  const readyBtn = document.getElementById('btn-room-ready');
+  if (readyBtn){
+    readyBtn.classList.toggle('on', !!NET.myReady);
+    readyBtn.textContent = NET.myReady ? '已准备 · 点击取消' : '准备';
+  }
+
   const leaveBtn = document.getElementById('btn-room-leave');
   if (leaveBtn) leaveBtn.disabled = !NET.roomCode;
 
   const roomNote = document.getElementById('room-note');
   if (roomNote){
-    roomNote.textContent = NET.roomCode
-      ? (NET.isHost ? '你是房主：设好赛道与天气后按「开始比赛」，全场同步发车。' : '等待房主开始比赛，发车后自动入场。')
-      : '同房间玩家实时同场竞速；房主按下「开始比赛」后全场同步发车。';
+    if (!NET.roomCode) roomNote.textContent = '';
+    else if (NET.isHost){
+      const need = NET.memberList.filter((m, i) => i > 0 && !m.ready).length;
+      roomNote.textContent = need > 0
+        ? '还有 ' + need + ' 名玩家未准备；发车后空位由 AI 补齐。'
+        : '全员就绪，按「开始比赛」同步发车；空位由 AI 补齐。';
+    } else {
+      roomNote.textContent = NET.myReady
+        ? '已准备，等待房主开始比赛…'
+        : '点击「准备」，等待房主发车。';
+    }
   }
 
   const roomList = document.getElementById('room-list');
@@ -3628,7 +3760,7 @@ function setNetUI(){
         '<b class="code">' + escapeHtml(r.code) + '</b>' +
         '<span class="map">' + escapeHtml(r.map) + ' · ' + escapeHtml(r.weather) + '</span>' +
         '<span>' + escapeHtml(r.diff) + '</span>' +
-        '<span class="num">' + r.n + ' 人</span>' +
+        '<span class="num">' + r.n + '/' + (r.max || 8) + ' 人</span>' +
         '<span><i class="tag ' + (r.state === 'racing' ? 'racing' : 'waiting') + '">' +
           (r.state === 'racing' ? '比赛中' : '等待中') + '</i></span>' +
         '<span class="go">加入 →</span></div>'
@@ -3862,6 +3994,7 @@ function openModal(id){
     document.getElementById('create-code').value = 'r' + Math.random().toString(36).slice(2,7);
     document.getElementById('create-diff').value = settings.difficulty;
     document.getElementById('create-weather').value = settings.weather;
+    document.getElementById('create-max').value = String(clamp(NET.roomMax|0, 2, 8));
     renderCreateTracks();
   }
 }
@@ -3878,6 +4011,8 @@ function confirmCreate(){
   const mapId = document.getElementById('create-map').value;
   const diff = document.getElementById('create-diff').value;
   const weather = document.getElementById('create-weather').value;
+  const maxN = clamp(parseInt(document.getElementById('create-max').value, 10) || 6, 2, 8);
+  NET.roomMax = maxN;
   if (MAPS.some(m => m.id === mapId)) settings.mapId = mapId;
   if (DIFF_IDS.indexOf(diff) >= 0) settings.difficulty = diff;
   if (WEATHER_IDS.indexOf(weather) >= 0) settings.weather = weather;
@@ -4123,6 +4258,8 @@ document.getElementById('btn-menu-lobby').addEventListener('click', () => {
 /* 菜单内离开房间：仅退出当前房间，留在菜单界面 */
 const menuLeaveBtn = document.getElementById('btn-room-leave');
 if (menuLeaveBtn) menuLeaveBtn.addEventListener('click', () => leaveRoom());
+const readyBtnEl = document.getElementById('btn-room-ready');
+if (readyBtnEl) readyBtnEl.addEventListener('click', () => toggleReady());
 document.querySelectorAll('[data-close-modal]').forEach(b => {
   b.addEventListener('click', () => closeModal(b.dataset.closeModal));
 });
