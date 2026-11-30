@@ -385,7 +385,7 @@
 </style>
 </head>
 <body>
-<canvas id="scene"></canvas>
+<canvas id="scene" role="application" aria-label="战斗画面" tabindex="0"></canvas>
 
 <div id="loading" class="overlay">
   <div class="ld-logo">SHADOW<span>STRIKE</span></div>
@@ -2775,13 +2775,10 @@ function startGame(){
     var mpos = muzzleWorld();
     showFlash(mpos);
     var aimDir = new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
-    if(MP.joined && MP.ch){
-      try{
-        MP.ch.send({ type:'broadcast', event:'shot', payload:{
-          id:MP.id, x:mpos.x, y:mpos.y, z:mpos.z,
-          dx:aimDir.x, dy:aimDir.y, dz:aimDir.z } });
-      }catch(e){}
-    }
+    mpSend('shot', {
+      id:MP.id, x:mpos.x, y:mpos.y, z:mpos.z,
+      dx:aimDir.x, dy:aimDir.y, dz:aimDir.z
+    });
     if(Math.random() < 0.6) spawnGunSmoke(mpos, aimDir);
     if(w.def.id !== 'shotgun' && Math.random() < 0.7) spawnShell(mpos);
 
@@ -5253,6 +5250,15 @@ function startGame(){
 
   function mpSetStatus(t){ if(elMpStatus) elMpStatus.textContent = t || ''; }
 
+  // Realtime send 返回 Promise；同步 try/catch 无法捕获异步发送失败，必须同时处理拒绝。
+  function mpSend(event, payload){
+    if(!MP.joined || !MP.ch) return;
+    try{
+      var p = MP.ch.send({ type:'broadcast', event:event, payload:payload });
+      if(p && typeof p.catch === 'function') p.catch(function(){});
+    }catch(e){}
+  }
+
   function ensureSupabase(cb){
     if(window.supabase){ cb(true); return; }
     var urls = [
@@ -5399,11 +5405,7 @@ function startGame(){
   }
 
   function mpSendHit(to, dmg){
-    if(!MP.joined || !MP.ch) return;
-    try{
-      MP.ch.send({ type:'broadcast', event:'hit',
-        payload:{ to:to, dmg:dmg, from:MP.id, fromName:MP.name } });
-    }catch(e){}
+    mpSend('hit', { to:to, dmg:dmg, from:MP.id, fromName:MP.name });
   }
 
   function mpOnHit(p){
@@ -5415,10 +5417,9 @@ function startGame(){
       MP.deaths++;
       player.hp = 0;
       updateVitals();
-      try{
-        MP.ch.send({ type:'broadcast', event:'dead',
-          payload:{ victim:MP.id, victimName:MP.name, killer:p.from, killerName:p.fromName } });
-      }catch(e){}
+      mpSend('dead', {
+        victim:MP.id, victimName:MP.name, killer:p.from, killerName:p.fromName
+      });
       mpRespawnLocal(3.0);
     }else{
       mpTrack();
@@ -5443,10 +5444,7 @@ function startGame(){
     player.invulnT = 1.5;
     updateVitals();
     if(MP.joined && MP.ch){
-      try{
-        MP.ch.send({ type:'broadcast', event:'respawn',
-          payload:{ id:MP.id, x:player.pos.x, y:player.pos.y, z:player.pos.z } });
-      }catch(e){}
+      mpSend('respawn', { id:MP.id, x:player.pos.x, y:player.pos.y, z:player.pos.z });
       mpTrack();
     }
   }
@@ -5556,12 +5554,10 @@ function startGame(){
     var now = performance.now();
     if(now - MP.lastPos > 110){
       MP.lastPos = now;
-      try{
-        MP.ch.send({ type:'broadcast', event:'pos', payload:{
-          id:MP.id, name:MP.name, x:player.pos.x, y:player.pos.y, z:player.pos.z,
-          yaw:player.yaw, hp:player.hp, kills:mpTotalKills(), deaths:MP.deaths
-        }});
-      }catch(e){}
+      mpSend('pos', {
+        id:MP.id, name:MP.name, x:player.pos.x, y:player.pos.y, z:player.pos.z,
+        yaw:player.yaw, hp:player.hp, kills:mpTotalKills(), deaths:MP.deaths
+      });
     }
     if(now - MP.lastTrack > 1600) mpTrack();
     for(var id in MP.players){
