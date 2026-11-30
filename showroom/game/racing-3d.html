@@ -203,7 +203,14 @@
   @keyframes shine{to{background-position:200% center}}
   .menu-head p{margin-top:12px;font-size:14px;color:var(--muted);letter-spacing:.04em}
 
-  .menu-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start}
+  /* 菜单主区三栏：左=赛道(缩小放边上) 中=赛车(C位放大) 右=设置/排行榜 */
+  .menu-grid{display:grid;gap:18px;align-items:stretch;
+    grid-template-columns:300px minmax(0,1fr) 300px;
+    grid-template-areas:"track car opt" "track car lb"}
+  .menu-grid .track-side{grid-area:track}
+  .menu-grid .car-center{grid-area:car}
+  .menu-grid .opt-panel{grid-area:opt}
+  .menu-grid .lb-panel{grid-area:lb}
   .panel{
     background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px 18px 16px;
     backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
@@ -243,6 +250,13 @@
   .m-body em{font-size:9.5px;letter-spacing:.2em;color:var(--muted);margin-top:1px}
   .m-meta{font-size:11px;color:var(--muted-2);margin-top:4px;letter-spacing:.02em}
 
+  /* 侧边赛道栏：紧凑卡片 + 可滚动 */
+  .track-side .map-list{max-height:560px;overflow:auto;padding-right:3px}
+  .track-side .map-card{padding:7px 10px 7px 7px;gap:9px}
+  .track-side .map-card .thumb{width:46px;height:34px}
+  .track-side .m-body b{font-size:13.5px}
+  .track-side .m-meta{font-size:10px;margin-top:2px}
+
   .car-list{display:grid;grid-template-columns:1fr 1fr;gap:7px}
   .car-card{
     display:flex;align-items:center;gap:9px;text-align:left;padding:9px 10px;border-radius:11px;
@@ -257,7 +271,7 @@
   .c-body b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .c-body em{font-size:9px;letter-spacing:.1em;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-  #car-preview{display:block;width:100%;height:162px;margin-top:11px;border-radius:14px;
+  #car-preview{display:block;width:100%;height:300px;margin-top:11px;border-radius:14px;
     background:radial-gradient(ellipse at 50% 34%,#18263d,#080c14 74%);
     border:1px solid rgba(126,180,255,.16);touch-action:none}
 
@@ -425,6 +439,21 @@
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .member-chip.host{background:rgba(255,176,62,.14);border-color:rgba(255,176,62,.45);color:#ffd79a}
   .member-chip.me{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+
+  /* 菜单内房间成员条：进房/建房后显示 */
+  .room-bar{margin-bottom:14px;padding:12px 13px;border-radius:14px;
+    background:linear-gradient(180deg,rgba(57,230,255,.10),rgba(255,255,255,.02));
+    border:1px solid rgba(57,230,255,.24)}
+  .room-bar.host{background:linear-gradient(180deg,rgba(255,176,62,.12),rgba(255,255,255,.02));
+    border-color:rgba(255,176,62,.4)}
+  .rb-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+  .rb-title{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);letter-spacing:.06em}
+  .rb-title b{color:#dff3ff;font-size:13px;letter-spacing:.16em}
+  .rb-dot{width:8px;height:8px;border-radius:50%;background:#39e6ff;box-shadow:0 0 8px #39e6ff;animation:rbdot 1.6s infinite}
+  .room-bar.host .rb-dot{background:#ffb03e;box-shadow:0 0 8px #ffb03e}
+  @keyframes rbdot{0%,100%{opacity:1}50%{opacity:.35}}
+  .room-bar .members{margin-top:0}
+  .room-bar .panel-note{margin:8px 0 0}
   .mini-btn{padding:7px 13px;border-radius:9px;font-size:11.5px;font-weight:600;
     background:rgba(255,255,255,.06);border:1px solid var(--line);color:#dce9ff;white-space:nowrap;
     transition:background .2s,opacity .2s}
@@ -454,12 +483,17 @@
   .res-online .ro-row span{font-variant-numeric:tabular-nums;color:#9fe8ff}
 
   /* ============ 响应式 ============ */
-  @media (max-width:1020px){
-    .menu-row{grid-template-columns:1fr 1fr}
+  /* 中屏：赛道窄栏在左，赛车占右侧整高(C 位)，设置/排行榜下移 */
+  @media (max-width:1080px){
+    .menu-grid{grid-template-columns:280px minmax(0,1fr);
+      grid-template-areas:"track car" "opt car" "lb lb"}
+    .track-side .map-list{max-height:340px}
+    #car-preview{height:240px}
   }
-  @media (max-width:860px){
-    .menu-row{grid-template-columns:1fr}
-    .menu-grid{grid-template-columns:1fr}
+  @media (max-width:700px){
+    .menu-grid{grid-template-columns:1fr;grid-template-areas:"track" "car" "opt" "lb"}
+    .track-side .map-list{max-height:230px}
+    #car-preview{height:200px}
     .menu-head h1{font-size:44px}
     .menu-shell{gap:14px}
     #minimap{width:120px;height:120px;right:12px;top:12px}
@@ -647,27 +681,37 @@
     </header>
 
     <div class="menu-grid">
-      <section class="panel">
+      <!-- 左侧边栏：赛道（缩小放边上） -->
+      <section class="panel track-side">
         <div class="panel-head">
           <h2>赛道</h2>
-          <span class="panel-meta" id="map-meta">5 条可选</span>
+          <span class="panel-meta" id="map-meta">8 条可选</span>
         </div>
         <div class="map-list" id="map-list"></div>
       </section>
 
-      <section class="panel">
+      <!-- 中间 C 位：赛车（放大） -->
+      <section class="panel car-center">
         <div class="panel-head">
           <h2>赛车</h2>
           <span class="panel-meta" id="car-meta">6 台可选</span>
+        </div>
+        <!-- 房间成员信息：进入 / 创建房间后显示 -->
+        <div class="room-bar hidden" id="menu-room-bar">
+          <div class="rb-top">
+            <span class="rb-title"><i class="rb-dot"></i>房间 <b id="room-state">未加入</b></span>
+            <button type="button" class="mini-btn" id="btn-room-leave">离开房间</button>
+          </div>
+          <div class="members" id="room-members"></div>
+          <p class="panel-note" id="room-note"></p>
         </div>
         <div class="car-list" id="car-list"></div>
         <canvas id="car-preview"></canvas>
         <div class="stat-panel" id="stat-panel"></div>
       </section>
-    </div>
 
-    <div class="menu-row">
-      <section class="panel">
+      <!-- 右侧栏：比赛设置 + 排行榜 -->
+      <section class="panel opt-panel">
         <div class="panel-head">
           <h2>比赛设置</h2>
           <span class="panel-meta" id="opt-meta">单机</span>
@@ -695,7 +739,7 @@
         <p class="panel-note">AI 数量、天气与难度作用于单机比赛；进入房间后由房主统一配置。</p>
       </section>
 
-      <section class="panel">
+      <section class="panel lb-panel">
         <div class="panel-head">
           <h2>排行榜</h2>
           <span class="panel-meta">积分 · 全球</span>
@@ -3542,6 +3586,13 @@ function setNetUI(){
   const roomState = document.getElementById('room-state');
   if (roomState) roomState.textContent = NET.roomCode ? ('房间 ' + NET.roomCode) : '未加入';
 
+  /* 菜单内房间成员条：进入 / 创建房间后显示，房主身份高亮 */
+  const roomBar = document.getElementById('menu-room-bar');
+  if (roomBar){
+    roomBar.classList.toggle('hidden', !NET.roomCode);
+    roomBar.classList.toggle('host', !!NET.roomCode && NET.isHost);
+  }
+
   const optMeta = document.getElementById('opt-meta');
   if (optMeta) optMeta.textContent = NET.roomCode ? (NET.isHost ? '房主' : '房间成员') : '单机';
 
@@ -4069,6 +4120,9 @@ document.getElementById('btn-menu-lobby').addEventListener('click', () => {
   if (NET.roomCode) leaveRoom(true);
   showLobby();
 });
+/* 菜单内离开房间：仅退出当前房间，留在菜单界面 */
+const menuLeaveBtn = document.getElementById('btn-room-leave');
+if (menuLeaveBtn) menuLeaveBtn.addEventListener('click', () => leaveRoom());
 document.querySelectorAll('[data-close-modal]').forEach(b => {
   b.addEventListener('click', () => closeModal(b.dataset.closeModal));
 });
