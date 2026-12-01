@@ -899,6 +899,13 @@ function startGame(){
     e.preventDefault();
     showCrash('显卡渲染上下文丢失（常见于显存不足或驱动重置）。请点击重新加载恢复游戏。');
   }, false);
+  // 部分驱动会在上下文重置后自行恢复，这里直接续玩，避免被误判为崩溃
+  canvas.addEventListener('webglcontextrestored', function(){
+    var ov = document.getElementById('crashOverlay');
+    if(ov) ov.classList.add('hidden');
+    lastTime = performance.now();
+    try{ precompileEffects(); }catch(e){}
+  }, false);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputEncoding = THREE.sRGBEncoding;
@@ -1376,7 +1383,14 @@ function startGame(){
     for(var i=0; i<projectiles.length; i++) scene.remove(projectiles[i].mesh);
     for(var j=0; j<smokeClouds.length; j++) scene.remove(smokeClouds[j].group);
     if(effects){
-      for(var k=0; k<effects.length; k++) scene.remove(effects[k].mesh);
+      for(var k=0; k<effects.length; k++){
+        if(effects[k].pool){
+          effects[k].mesh.visible = false;
+          effects[k].mesh.userData.busy = false;
+        }else{
+          scene.remove(effects[k].mesh);
+        }
+      }
       effects.length = 0;
     }
     if(world) scene.remove(world);
@@ -2157,51 +2171,117 @@ function startGame(){
   /* ============================================================
      特效
      ============================================================ */
-  var effects = [];   // { mesh, life, maxLife, type }
+  var effects = [];   // { mesh, life, maxLife, type, pool }
 
-  function spawnTracer(a, b, color){
-    var geo = new THREE.BufferGeometry().setFromPoints([a, b]);
-    var mat = new THREE.LineBasicMaterial({color:color, transparent:true, opacity:0.85});
-    var line = new THREE.Line(geo, mat);
-    scene.add(line);
-    effects.push({mesh:line, life:0.055, max:0.055, type:'tracer'});
+  /* ---- 开火特效对象池 ----
+     开火特效全程复用同一批网格与材质。若每发都新建几何体/材质再销毁，
+     three.js 会在运行期反复编译、释放着色器程序；部分显卡驱动会因此在
+     开火瞬间直接崩溃（表现为浏览器窗口或画面整个消失）。 */
+  var tracerPool = [], impactPool = [], puffPool = [], shellPool = [];
+
+  function buildEffectPool(list, count, make){
+    for(var i=0; i<count; i++){
+      var o = make();
+      o.visible = false;
+      o.userData.busy = false;
+      scene.add(o);
+      list.push(o);
+    }
   }
+  function takeFromPool(list){
+    for(var i=0; i<list.length; i++){
+      if(!list[i].userData.busy){ list[i].userData.busy = true; return list[i]; }
+    }
+    return null;   // 池满时丢弃本次特效，绝不无限扩容
+  }
+
+  buildEffectPool(tracerPool, 24, function(){
+    var line = new THREE.Line(
+      new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3)),
+      new THREE.LineBasicMaterial({color:0xffffff, transparent:true, opacity:0.85})
+    );
+    line.frustumCulled = false;
+    return line;
+  });
 
   var impactGeo = new THREE.SphereGeometry(0.055, 6, 6);
-  var impactMat = new THREE.MeshBasicMaterial({color:0xffe9a8, transparent:true, opacity:0.95});
-  function spawnImpact(p){
-    var m = new THREE.Mesh(impactGeo, impactMat.clone());
-    m.position.copy(p);
-    scene.add(m);
-    effects.push({mesh:m, life:0.14, max:0.14, type:'impact'});
-  }
+  buildEffectPool(impactPool, 20, function(){
+    return new THREE.Mesh(impactGeo, new THREE.MeshBasicMaterial({
+      color:0xffe9a8, transparent:true, opacity:0.95
+    }));
+  });
 
   // 枪口硝烟
   var puffGeo = new THREE.SphereGeometry(0.055, 6, 5);
-  function spawnGunSmoke(p, dir){
-    var m = new THREE.Mesh(puffGeo, new THREE.MeshBasicMaterial({
+  buildEffectPool(puffPool, 16, function(){
+    return new THREE.Mesh(puffGeo, new THREE.MeshBasicMaterial({
       color:0xd6dee8, transparent:true, opacity:0.3, depthWrite:false
     }));
+  });
+
+  // 抛壳（纯视觉）
+  var shellGeo = new THREE.CylinderGeometry(0.0065, 0.0065, 0.034, 6);
+  buildEffectPool(shellPool, 16, function(){
+    return new THREE.Mesh(shellGeo, new THREE.MeshStandardMaterial({
+      color:0xc9a227, metalness:0.9, roughness:0.35
+    }));
+  });
+
+  function spawnTracer(a, b, color){
+    var line = takeFromPool(tracerPool);
+    if(!line) return;
+    var pos = line.geometry.attributes.position;
+    pos.setXYZ(0, a.x, a.y, a.z);
+    pos.setXYZ(1, b.x, b.y, b.z);
+    pos.needsUpdate = true;
+    line.material.color.set(color);
+    line.material.opacity = 0.85;
+    line.visible = true;
+    effects.push({mesh:line, life:0.055, max:0.055, type:'tracer', pool:tracerPool});
+  }
+
+  function spawnImpact(p){
+    var m = takeFromPool(impactPool);
+    if(!m) return;
     m.position.copy(p);
-    scene.add(m);
+    m.scale.setScalar(1);
+    m.material.opacity = 0.95;
+    m.visible = true;
+    effects.push({mesh:m, life:0.14, max:0.14, type:'impact', pool:impactPool});
+  }
+
+  function spawnGunSmoke(p, dir){
+    var m = takeFromPool(puffPool);
+    if(!m) return;
+    m.position.copy(p);
+    m.scale.setScalar(1);
+    m.material.opacity = 0.3;
+    m.visible = true;
     effects.push({
-      mesh:m, life:0.42, max:0.42, type:'puff',
+      mesh:m, life:0.42, max:0.42, type:'puff', pool:puffPool,
       vel:dir.clone().multiplyScalar(1.4).add(new THREE.Vector3(0, 0.45, 0))
     });
   }
 
-  // 抛壳（纯视觉）
-  var shellGeo = new THREE.CylinderGeometry(0.0065, 0.0065, 0.034, 6);
-  var shellMat = new THREE.MeshStandardMaterial({color:0xc9a227, metalness:0.9, roughness:0.35});
   function spawnShell(p){
-    var m = new THREE.Mesh(shellGeo, shellMat);
+    var m = takeFromPool(shellPool);
+    if(!m) return;
     m.position.copy(p);
-    m.castShadow = false;
-    scene.add(m);
+    m.rotation.set(0, 0, 0);
+    m.visible = true;
     effects.push({
-      mesh:m, life:1.0, max:1.0, type:'shell',
+      mesh:m, life:1.0, max:1.0, type:'shell', pool:shellPool,
       vel:new THREE.Vector3(1.4 + Math.random()*1.2, 1.2 + Math.random()*0.8, (Math.random()-0.5)*1.2)
     });
+  }
+
+  /* 进入战斗前把特效材质全部编译一次，避免第一次开火时才编译着色器 */
+  function precompileEffects(){
+    var all = tracerPool.concat(impactPool, puffPool, shellPool);
+    var prev = [];
+    for(var i=0; i<all.length; i++){ prev.push(all[i].visible); all[i].visible = true; }
+    try{ renderer.compile(scene, camera); }catch(e){}
+    for(var j=0; j<all.length; j++){ all[j].visible = prev[j]; }
   }
 
   function updateEffects(dt){
@@ -2241,10 +2321,16 @@ function startGame(){
         if(e.type === 'impact') e.mesh.scale.setScalar(1 + (1-k)*2.4);
       }
       if(e.life <= 0){
-        scene.remove(e.mesh);
-        if(!e.shared){
-          if((e.type === 'tracer') && e.mesh.geometry) e.mesh.geometry.dispose();
-          if(e.type !== 'shell' && e.mesh.material && e.mesh.material.dispose) e.mesh.material.dispose();
+        if(e.pool){
+          // 池化特效：只隐藏并归还，不销毁几何体/材质，避免运行期重新编译着色器
+          e.mesh.visible = false;
+          e.mesh.userData.busy = false;
+        }else{
+          scene.remove(e.mesh);
+          if(!e.shared){
+            if((e.type === 'tracer') && e.mesh.geometry) e.mesh.geometry.dispose();
+            if(e.type !== 'shell' && e.mesh.material && e.mesh.material.dispose) e.mesh.material.dispose();
+          }
         }
         effects.splice(i,1);
       }
@@ -4437,6 +4523,9 @@ function startGame(){
     initAudio();
     if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
 
+    // 战斗前统一预编译，确保第一次开火不会再触发着色器编译
+    precompileEffects();
+
     lockPointer();
   }
 
@@ -5092,6 +5181,7 @@ function startGame(){
     if(wheelState){ moveGearWheel(e.movementX, e.movementY); return; }
     if(!document.pointerLockElement) return;
     if(!match.active || match.paused || match.over) return;
+    if(!isFinite(e.movementX) || !isFinite(e.movementY)) return;
     var sens = 0.0022 * cfg.sens;
     if(player.aiming){
       var cw = currentWeapon();
