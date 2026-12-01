@@ -931,7 +931,8 @@ const CARS = [
 
 const MAPS = [
   {id:'neon', name:'霓虹之城', en:'NEON CITY', difficulty:2, width:17,
-   radii:[232,188,252,208,182,244,204,262,196,176],
+   shape:[[120,-190],[210,-110],[210,-20],[130,-20],[130,80],[250,80],[250,180],[-60,180],[-170,110],[-260,110],[-260,-120],[-200,-190]],
+   corner:34,
    accent:'#39e6ff', accent2:'#b06bff',
    skyTop:'#05060f', skyBottom:'#2c1a55', fog:0x120c26, fogDensity:0.0015,
    ground:0x221b3d, road:0x2b2e3b,
@@ -939,7 +940,8 @@ const MAPS = [
    envTop:'#0b1026', envBottom:'#2a1b4e', decor:'city', night:true,
    desc:'午夜高架环线，霓虹穿城'},
   {id:'desert', name:'烈日沙海', en:'DUNE SEA', difficulty:1, width:19,
-   radii:[262,212,182,242,292,222,192,252,206],
+   shape:[[110,-210],[240,-120],[300,-20],[300,100],[180,180],[40,180],[40,120],[-60,120],[-60,180],[-190,180],[-300,90],[-300,-130],[-200,-210]],
+   corner:55,
    accent:'#ffb03e', accent2:'#ff6a3d',
    skyTop:'#1f3f78', skyBottom:'#ffb072', fog:0xd79a63, fogDensity:0.0011,
    ground:0xc9955d, road:0x5a4a43,
@@ -947,7 +949,8 @@ const MAPS = [
    envTop:'#ffb072', envBottom:'#a06a3a', decor:'desert', night:false,
    desc:'落日下的沙丘峡谷，长直道接高速弯'},
   {id:'arctic', name:'极地冰原', en:'ARCTIC EDGE', difficulty:2, width:16.5,
-   radii:[202,242,192,262,222,182,252,212,236,196,256],
+   shape:[[100,-180],[100,-100],[230,-100],[230,20],[-20,20],[-20,100],[230,100],[230,180],[-250,180],[-250,-180]],
+   corner:24,
    accent:'#7fe8ff', accent2:'#4d7dff',
    skyTop:'#4e93cf', skyBottom:'#e2f2ff', fog:0xd6ecfa, fogDensity:0.0014,
    ground:0xe6f2fb, road:0x4d5864,
@@ -955,7 +958,8 @@ const MAPS = [
    envTop:'#cfe9ff', envBottom:'#ffffff', decor:'arctic', night:false,
    desc:'冰封高原的连续弯，雪面反光刺眼'},
   {id:'volcano', name:'熔岩炼狱', en:'LAVA PIT', difficulty:3, width:15.5,
-   radii:[222,172,242,196,266,186,232,172,252],
+   shape:[[200,-120],[160,0],[240,110],[80,190],[-80,190],[-210,90],[-140,-20],[-230,-130],[0,-240]],
+   corner:20,
    accent:'#ff6a2a', accent2:'#ff2d55',
    skyTop:'#090304', skyBottom:'#4a120a', fog:0x2a0806, fogDensity:0.0021,
    ground:0x1b1311, road:0x302420,
@@ -963,7 +967,8 @@ const MAPS = [
    envTop:'#3a0f08', envBottom:'#120605', decor:'volcano', night:true,
    desc:'熔岩裂缝之间的窄路，火光与暗夜交错'},
   {id:'coast', name:'碧海海岸', en:'COASTLINE', difficulty:1, width:19,
-   radii:[282,232,196,256,292,242,202,272,226],
+   shape:[[80,-210],[220,-140],[280,-20],[240,110],[120,190],[-40,210],[-180,150],[-280,40],[-270,-140],[-170,-220]],
+   corner:58,
    accent:'#2fd3c8', accent2:'#ffdd6a',
    skyTop:'#2f86d4', skyBottom:'#d5f1ff', fog:0xc8e8f8, fogDensity:0.0009,
    ground:0xe8d5a6, road:0x53565e,
@@ -971,7 +976,8 @@ const MAPS = [
    envTop:'#bfe7ff', envBottom:'#f0dcb0', decor:'coast', night:false,
    desc:'环岛滨海公路，视野开阔、高速弯连直道'},
   {id:'sakura', name:'樱花山道', en:'SAKURA PASS', difficulty:2, width:17.5,
-   radii:[214,262,188,236,282,204,246,192,268,208],
+   shape:[[80,-190],[80,-100],[230,-100],[230,-20],[-10,-20],[-10,60],[230,60],[230,140],[-100,140],[-100,190],[-250,190],[-250,-190]],
+   corner:24,
    accent:'#ff7fb0', accent2:'#ffd36e',
    skyTop:'#2a3f6f', skyBottom:'#ffc4d8', fog:0xe8bfd2, fogDensity:0.0012,
    ground:0x6f8a5e, road:0x4a4d57,
@@ -979,7 +985,8 @@ const MAPS = [
    envTop:'#ffc4d8', envBottom:'#7d8f6a', decor:'sakura', night:false,
    desc:'春日樱花夹道的山地连续弯，两侧落英纷飞'},
   {id:'moon', name:'静海月面', en:'MARE SERENITATIS', difficulty:2, width:18,
-   radii:[244,196,282,212,186,264,222,192,252,206],
+   shape:[[-40,-240],[170,-190],[260,-60],[220,60],[110,20],[80,120],[190,190],[-30,220],[-180,130],[-270,0],[-240,-160]],
+   corner:55,
    accent:'#8fd8ff', accent2:'#c7d2ff',
    skyTop:'#000207', skyBottom:'#0b1222', fog:0x05070d, fogDensity:0.0007,
    ground:0x8d919b, road:0x3a3f47,
@@ -987,7 +994,8 @@ const MAPS = [
    envTop:'#0b1222', envBottom:'#2c3138', decor:'moon', night:true,
    desc:'低重力月面环形山赛道，光束与陨石坑交错'},
   {id:'forest', name:'云杉林道', en:'SPRUCE FOREST', difficulty:1, width:18.5,
-   radii:[256,206,182,246,286,218,190,258,212],
+   shape:[[30,-170],[30,-90],[160,-90],[160,-10],[20,-10],[20,70],[160,70],[160,150],[-120,150],[-250,60],[-250,-170]],
+   corner:30,
    accent:'#7bd86a', accent2:'#ffd95e',
    skyTop:'#1f5fa8', skyBottom:'#cfe9ff', fog:0xbcd8ea, fogDensity:0.0013,
    ground:0x3e5c34, road:0x4a4e57,
@@ -1093,12 +1101,66 @@ function saveSettings(){
 /* =========================================================
    4. 曲线预处理
    ========================================================= */
+/* 把「顶点多边形 + 圆角半径」转换为带圆弧的密集路径点（闭合） */
+function roundedPath(verts, radius){
+  const n = verts.length;
+  const out = [];
+  for (let i=0;i<n;i++){
+    const p1 = verts[i], p0 = verts[(i-1+n)%n], p2 = verts[(i+1)%n];
+    let ax = p0[0]-p1[0], az = p0[1]-p1[1];
+    let bx = p2[0]-p1[0], bz = p2[1]-p1[1];
+    const la = Math.hypot(ax,az), lb = Math.hypot(bx,bz);
+    ax/=la; az/=la; bx/=lb; bz/=lb;
+    const theta = Math.acos(clamp(ax*bx+az*bz, -1, 1)); // 顶点处两条边的夹角
+    if (theta > Math.PI - 0.02){ // 近似直线：保留原始点
+      out.push(new THREE.Vector3(p1[0], 0, p1[1]));
+      continue;
+    }
+    const halfTan = Math.tan(theta/2);
+    let d = radius / halfTan;               // 顶点到圆弧切点的距离
+    let r = radius;
+    const maxD = Math.min(la, lb) * 0.48;   // 避免相邻圆角互相侵入
+    if (d > maxD){ d = maxD; r = d * halfTan; }
+    if (r < 1){ out.push(new THREE.Vector3(p1[0], 0, p1[1])); continue; }
+    const ax2 = p1[0]+ax*d, az2 = p1[1]+az*d;
+    const bx2 = p1[0]+bx*d, bz2 = p1[1]+bz*d;
+    let mx = ax+bx, mz = az+bz;
+    const lm = Math.hypot(mx,mz) || 1; mx/=lm; mz/=lm;
+    const cdist = r / Math.sin(theta/2);
+    const cx = p1[0] + mx*cdist, cz = p1[1] + mz*cdist;
+    let a0 = Math.atan2(az2-cz, ax2-cx);
+    let a1 = Math.atan2(bz2-cz, bx2-cx);
+    let da = a1 - a0;
+    while (da > Math.PI) da -= Math.PI*2;
+    while (da < -Math.PI) da += Math.PI*2;
+    const steps = Math.max(3, Math.ceil(Math.abs(da)/(Math.PI/36)));
+    for (let s=0;s<=steps;s++){
+      const ang = a0 + da*s/steps;
+      out.push(new THREE.Vector3(cx + Math.cos(ang)*r, 0, cz + Math.sin(ang)*r));
+    }
+  }
+  return out;
+}
+
+/* 按固定间距加密路径点，避免长直边在平滑时鼓胀/切弯 */
+function densifyPath(path, step){
+  const out = [];
+  const n = path.length;
+  for (let i=0;i<n;i++){
+    const a = path[i], b = path[(i+1)%n];
+    const d = Math.hypot(b.x-a.x, b.z-a.z);
+    const k = Math.max(1, Math.ceil(d/step));
+    for (let s=0;s<k;s++){
+      const t = s/k;
+      out.push(new THREE.Vector3(a.x+(b.x-a.x)*t, 0, a.z+(b.z-a.z)*t));
+    }
+  }
+  return out;
+}
+
 MAPS.forEach(m => {
-  const ctrl = m.radii.map((r,i) => {
-    const a = -i / m.radii.length * Math.PI * 2;
-    return new THREE.Vector3(Math.cos(a)*r, 0, Math.sin(a)*r);
-  });
-  m.curve = new THREE.CatmullRomCurve3(ctrl, true, 'catmullrom', 0.5);
+  const ctrl = densifyPath(roundedPath(m.shape, m.corner || 30), 10);
+  m.curve = new THREE.CatmullRomCurve3(ctrl, true, 'centripetal');
   m.lengthM = m.curve.getLength();
 });
 
@@ -1395,10 +1457,12 @@ function buildTrack(map){
     ctx.fillRect(st[0]-5, st[1]-5, 10, 10);
   });
 
+  let maxRadius = 0;
+  pts.forEach(p => { const d = Math.hypot(p.x, p.z); if (d > maxRadius) maxRadius = d; });
+
   return {
     map, N, L, ds, halfW, pts, tangents, normals, speedFactor,
-    group, miniCanvas, toMini, roadMat,
-    maxRadius: Math.max.apply(null, map.radii)
+    group, miniCanvas, toMini, roadMat, maxRadius
   };
 }
 
