@@ -19,7 +19,9 @@
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);
     font-family:"HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
-    -webkit-font-smoothing:antialiased;user-select:none}
+    -webkit-font-smoothing:antialiased;user-select:none;
+    /* 关闭浏览器横向滑动返回手势：开火时误触会直接把页面退回上一页 */
+    overscroll-behavior:none;overscroll-behavior-x:none}
   canvas#scene{position:fixed;inset:0;width:100%;height:100%;display:block;background:#05070d}
 
   /* ---------- 通用 ---------- */
@@ -4491,6 +4493,7 @@ function startGame(){
     match.active = true;
     match.paused = false;
     match.over = false;
+    try{ if(!history.state || !history.state.ss) history.pushState({ ss:1 }, ''); }catch(e){}
     match.wave = 0;
     match.kills = 0;
     match.startedAt = performance.now();
@@ -5227,6 +5230,18 @@ function startGame(){
   });
 
   document.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+
+  // 对局中屏蔽滚轮/触控板横向滑动：浏览器会把它当成“返回上一页”的手势
+  window.addEventListener('wheel', function(e){
+    if(match.active){ e.preventDefault(); }
+  }, {passive:false});
+
+  // 对局中拦截浏览器后退，避免一局被误触切走
+  window.addEventListener('popstate', function(){
+    if(match.active && !match.over){
+      try{ history.pushState({ ss:1 }, ''); }catch(e){}
+    }
+  });
 
   canvas.addEventListener('click', function(){
     if(match.active && !match.paused && !match.over && !document.pointerLockElement){
