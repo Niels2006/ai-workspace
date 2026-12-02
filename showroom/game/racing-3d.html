@@ -938,6 +938,8 @@ const MAPS = [
    ground:0x221b3d, road:0x2b2e3b,
    hemi:{sky:0x93a7ff, ground:0x1a1038, i:0.95}, sun:{color:0xbfc8ff, i:1.15, pos:[180,240,-120]},
    envTop:'#0b1026', envBottom:'#2a1b4e', decor:'city', night:true,
+   elev:{amp:7, waves:2},
+   feats:[{type:'bridge',u0:0.30,u1:0.42,h:10},{type:'tunnel',u0:0.66,u1:0.72}],
    desc:'午夜高架环线，霓虹穿城'},
   {id:'desert', name:'烈日沙海', en:'DUNE SEA', difficulty:1, width:19,
    shape:[[110,-210],[240,-120],[300,-20],[300,100],[180,180],[40,180],[40,120],[-60,120],[-60,180],[-190,180],[-300,90],[-300,-130],[-200,-210]],
@@ -956,6 +958,8 @@ const MAPS = [
    ground:0xe6f2fb, road:0x4d5864,
    hemi:{sky:0xd8efff, ground:0xffffff, i:1.0}, sun:{color:0xffffff, i:2.4, pos:[150,220,90]},
    envTop:'#cfe9ff', envBottom:'#ffffff', decor:'arctic', night:false,
+   elev:{amp:9, waves:2},
+   feats:[{type:'tunnel',u0:0.38,u1:0.45},{type:'bridge',u0:0.74,u1:0.84,h:11}],
    desc:'冰封高原的连续弯，雪面反光刺眼'},
   {id:'volcano', name:'熔岩炼狱', en:'LAVA PIT', difficulty:3, width:15.5,
    shape:[[200,-120],[160,0],[240,110],[80,190],[-80,190],[-210,90],[-140,-20],[-230,-130],[0,-240]],
@@ -965,6 +969,8 @@ const MAPS = [
    ground:0x1b1311, road:0x302420,
    hemi:{sky:0xff7a3a, ground:0x180a08, i:0.62}, sun:{color:0xff8a44, i:1.35, pos:[-140,150,-200]},
    envTop:'#3a0f08', envBottom:'#120605', decor:'volcano', night:true,
+   elev:{amp:12, waves:3},
+   feats:[{type:'bridge',u0:0.18,u1:0.27,h:12},{type:'tunnel',u0:0.58,u1:0.65}],
    desc:'熔岩裂缝之间的窄路，火光与暗夜交错'},
   {id:'coast', name:'碧海海岸', en:'COASTLINE', difficulty:1, width:19,
    shape:[[80,-210],[220,-140],[280,-20],[240,110],[120,190],[-40,210],[-180,150],[-280,40],[-270,-140],[-170,-220]],
@@ -983,6 +989,8 @@ const MAPS = [
    ground:0x6f8a5e, road:0x4a4d57,
    hemi:{sky:0xffdcec, ground:0x43543a, i:1.0}, sun:{color:0xffe6cc, i:2.4, pos:[160,210,120]},
    envTop:'#ffc4d8', envBottom:'#7d8f6a', decor:'sakura', night:false,
+   elev:{amp:8, waves:2},
+   feats:[{type:'tunnel',u0:0.30,u1:0.37},{type:'bridge',u0:0.66,u1:0.76,h:9}],
    desc:'春日樱花夹道的山地连续弯，两侧落英纷飞'},
   {id:'moon', name:'静海月面', en:'MARE SERENITATIS', difficulty:2, width:18,
    shape:[[-40,-240],[170,-190],[260,-60],[220,60],[110,20],[80,120],[190,190],[-30,220],[-180,130],[-270,0],[-240,-160]],
@@ -992,6 +1000,8 @@ const MAPS = [
    ground:0x8d919b, road:0x3a3f47,
    hemi:{sky:0xaab6cf, ground:0x262a32, i:0.55}, sun:{color:0xffffff, i:2.1, pos:[-180,220,-100]},
    envTop:'#0b1222', envBottom:'#2c3138', decor:'moon', night:true,
+   elev:{amp:9, waves:2},
+   feats:[{type:'bridge',u0:0.22,u1:0.32,h:10},{type:'tunnel',u0:0.62,u1:0.69}],
    desc:'低重力月面环形山赛道，光束与陨石坑交错'},
   {id:'forest', name:'云杉林道', en:'SPRUCE FOREST', difficulty:1, width:18.5,
    shape:[[30,-170],[30,-90],[160,-90],[160,-10],[20,-10],[20,70],[160,70],[160,150],[-120,150],[-250,60],[-250,-170]],
@@ -1001,7 +1011,19 @@ const MAPS = [
    ground:0x3e5c34, road:0x4a4e57,
    hemi:{sky:0xd9f0ff, ground:0x2d4527, i:0.95}, sun:{color:0xfff2cc, i:2.5, pos:[130,205,160]},
    envTop:'#bfe0ff', envBottom:'#3c5a34', decor:'forest', night:false,
-   desc:'云杉密林中的高速环绕路线，林荫遮蔽、弯道开阔'}
+   desc:'云杉密林中的高速环绕路线，林荫遮蔽、弯道开阔'},
+  {id:'downtown', name:'都市车流', en:'DOWNTOWN TRAFFIC', difficulty:3, width:18,
+   shape:[[-250,-200],[110,-200],[110,-80],[260,-80],[260,150],[-30,150],[-30,60],[-250,60]],
+   corner:26,
+   accent:'#ffd23e', accent2:'#39e6ff',
+   skyTop:'#22508c', skyBottom:'#cfe2f5', fog:0xbccfdd, fogDensity:0.0012,
+   ground:0x3a4048, road:0x34383f,
+   hemi:{sky:0xdbeaff, ground:0x4a4f58, i:0.95}, sun:{color:0xfff0d6, i:2.2, pos:[180,260,120]},
+   envTop:'#cfe2f5', envBottom:'#6a7480', decor:'downtown', night:false,
+   elev:{amp:4.5, waves:2},
+   feats:[{type:'tunnel',u0:0.22,u1:0.29},{type:'bridge',u0:0.55,u1:0.65,h:8}],
+   traffic:10,
+   desc:'城市主干道，社会车辆与货车混行，随时可能挡路'}
 ];
 
 const ACTIONS = [
@@ -1035,6 +1057,11 @@ const N = 900;
 const clamp = (v,a,b)=> v<a?a:(v>b?b:v);
 const lerp = (a,b,t)=> a+(b-a)*t;
 const mod = (n,m)=> ((n%m)+m)%m;
+/* 平滑过渡：用于高程/桥梁轮廓，避免折角 */
+const smoothstep = (a,b,x)=>{
+  const t = clamp((x-a)/(b-a), 0, 1);
+  return t*t*(3-2*t);
+};
 
 function fmtTime(ms){
   if (!isFinite(ms) || ms < 0) return '--:--.---';
@@ -1341,6 +1368,42 @@ function buildTrack(map){
     normals[i] = new THREE.Vector3(-t.z, 0, t.x);
   }
 
+  /* 高程：低难度地图保持平坦（elev 未定义）；高难度地图加入起伏坡道、
+     桥梁（抬升到固定高度）与隧道（洞体结构在下方单独生成） */
+  const heights = new Float32Array(N);
+  const bridgeMask = new Float32Array(N);
+  if (map.elev){
+    const amp = map.elev.amp || 6;
+    const waves = map.elev.waves || 2;
+    const feats = map.feats || [];
+    for (let i=0;i<N;i++){
+      const u = i / N;
+      let h = amp * Math.sin(u*Math.PI*2*waves) * (0.55 + 0.45*Math.sin(u*Math.PI*2*(waves+1) + 1.2));
+      /* 起点/终点附近压平，保证发车格和计时线落在零高程 */
+      h *= smoothstep(0.02, 0.12, Math.min(u, 1-u));
+      for (let k=0;k<feats.length;k++){
+        const f = feats[k];
+        if (f.type !== 'bridge') continue;
+        const e = 0.03;
+        const m = smoothstep(f.u0-e, f.u0, u) * (1 - smoothstep(f.u1, f.u1+e, u));
+        if (m > 0){
+          h = h*(1-m) + (f.h || 10)*m;
+          if (m > bridgeMask[i]) bridgeMask[i] = m;
+        }
+      }
+      /* 不允许低于地面：否则山谷段会沉到 y=0 的地面之下被遮住 */
+      if (h < 0) h = 0;
+      heights[i] = h;
+    }
+    /* 轻度平滑，消除特征边界处的细小折角 */
+    for (let pass=0; pass<2; pass++){
+      const tmp = heights.slice();
+      for (let i=0;i<N;i++){
+        heights[i] = (tmp[(i-1+N)%N] + tmp[i]*2 + tmp[(i+1)%N]) / 4;
+      }
+    }
+  }
+
   const L = map.lengthM;
   const ds = L / N;
   const halfW = map.width / 2;
@@ -1352,7 +1415,7 @@ function buildTrack(map){
   const roadMat = new THREE.MeshStandardMaterial({
     map: roadTex, color: map.road, roughness: 0.94, metalness: 0.06, side: THREE.DoubleSide
   });
-  const roadMesh = new THREE.Mesh(ribbonGeometry(pts, normals, -halfW, halfW, 0.02), roadMat);
+  const roadMesh = new THREE.Mesh(ribbonGeometry(pts, normals, -halfW, halfW, 0.02, heights), roadMat);
   roadMesh.receiveShadow = true;
   group.add(roadMesh);
 
@@ -1366,8 +1429,8 @@ function buildTrack(map){
   const curbMat = new THREE.MeshStandardMaterial({
     map: canvasTex(curbCanvas, 1, L/4), roughness: 0.65, metalness: 0.1, side: THREE.DoubleSide
   });
-  group.add(new THREE.Mesh(ribbonGeometry(pts, normals, halfW, halfW+0.95, 0.05), curbMat));
-  group.add(new THREE.Mesh(ribbonGeometry(pts, normals, -halfW-0.95, -halfW, 0.05), curbMat));
+  group.add(new THREE.Mesh(ribbonGeometry(pts, normals, halfW, halfW+0.95, 0.05, heights), curbMat));
+  group.add(new THREE.Mesh(ribbonGeometry(pts, normals, -halfW-0.95, -halfW, 0.05, heights), curbMat));
 
   /* 中线虚线 */
   const dashCanvas = makeCanvas(16,64,(ctx,w,h)=>{
@@ -1379,7 +1442,7 @@ function buildTrack(map){
   const dashMat = new THREE.MeshBasicMaterial({
     map: dashTex, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide
   });
-  group.add(new THREE.Mesh(ribbonGeometry(pts, normals, -0.16, 0.16, 0.035), dashMat));
+  group.add(new THREE.Mesh(ribbonGeometry(pts, normals, -0.16, 0.16, 0.035, heights), dashMat));
 
   /* 护栏 */
   const railItems = [];
@@ -1391,7 +1454,7 @@ function buildTrack(map){
       railItems.push({
         x: p.x + n.x*(halfW+1.35)*s,
         z: p.z + n.z*(halfW+1.35)*s,
-        y: 0.33, ry, sx: 1, sy: 1, sz: ds*step*1.02
+        y: heights[i] + 0.33, ry, sx: 1, sy: 1, sz: ds*step*1.02
       });
     }
   }
@@ -1401,6 +1464,11 @@ function buildTrack(map){
     emissive: new THREE.Color(map.accent), emissiveIntensity: 0.18
   });
   group.add(instanced(railGeo, railMat, railItems, false));
+
+  /* 高难度地图的坡道路基、桥梁与隧道结构 */
+  if (map.elev){
+    buildTrackStructures(map, group, {pts, normals, tangents, heights, bridgeMask, halfW, ds});
+  }
 
   /* 弯道速度系数（供 AI 使用） */
   const speedFactor = new Float32Array(N);
@@ -1462,27 +1530,32 @@ function buildTrack(map){
 
   return {
     map, N, L, ds, halfW, pts, tangents, normals, speedFactor,
+    heights, bridgeMask,
     group, miniCanvas, toMini, roadMat, maxRadius
   };
 }
 
-function ribbonGeometry(pts, normals, a, b, y){
+/* 生成带状几何：hts 为每个点的高程，closed=false 时用于不闭合的局部路段 */
+function ribbonGeometry(pts, normals, a, b, y, hts, closed){
   const count = pts.length;
+  const isClosed = closed !== false;
+  const last = isClosed ? count : count - 1;
   const pos = [];
   const nor = [];
   const uv = [];
   const idx = [];
-  for (let i=0;i<=count;i++){
+  for (let i=0;i<=last;i++){
     const k = i % count;
     const p = pts[k], n = normals[k];
-    pos.push(p.x + n.x*a, y, p.z + n.z*a);
-    pos.push(p.x + n.x*b, y, p.z + n.z*b);
+    const yy = (hts ? hts[k] : 0) + y;
+    pos.push(p.x + n.x*a, yy, p.z + n.z*a);
+    pos.push(p.x + n.x*b, yy, p.z + n.z*b);
     nor.push(0,1,0, 0,1,0);
     const v = i / count;
     uv.push(0,v, 1,v);
   }
-  for (let i=0;i<count;i++){
-    const o = i*2, o2 = (i+1)*2;
+  for (let i=0;i<last;i++){
+    const o = i*2, o2 = ((i+1) % count)*2;
     idx.push(o, o+1, o2+1, o, o2+1, o2);
   }
   const g = new THREE.BufferGeometry();
@@ -1491,6 +1564,161 @@ function ribbonGeometry(pts, normals, a, b, y){
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv,2));
   g.setIndex(idx);
   return g;
+}
+
+/* =========================================================
+   6.1 高难度地图的立体结构（坡道路基 / 桥梁 / 隧道）
+   ========================================================= */
+function buildTrackStructures(map, group, T){
+  const { pts, normals, heights, bridgeMask, halfW } = T;
+  const N = pts.length;
+
+  /* 路基：把抬高的路面与地面之间用斜坡填实；桥梁段留空露出桥墩 */
+  const embMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(map.ground).multiplyScalar(0.82),
+    roughness: 0.98, metalness: 0.02, side: THREE.DoubleSide
+  });
+  const pos = [], nor = [], idx = [];
+  const outW = halfW + 7.5;
+  const edgeL = halfW + 0.4;
+  const addQuad = (x1,y1,z1, x2,y2,z2, x3,y3,z3, x4,y4,z4) => {
+    const base = pos.length / 3;
+    pos.push(x1,y1,z1, x2,y2,z2, x3,y3,z3, x4,y4,z4);
+    nor.push(0,1,0, 0,1,0, 0,1,0, 0,1,0);
+    idx.push(base, base+1, base+2, base, base+2, base+3);
+  };
+  for (let i=0;i<N;i++){
+    const j = (i+1) % N;
+    if (heights[i] < 0.35 && heights[j] < 0.35) continue;
+    if (bridgeMask[i] > 0.35 || bridgeMask[j] > 0.35) continue;
+    const p = pts[i], q = pts[j], n = normals[i], n2 = normals[j];
+    for (let s=-1;s<=1;s+=2){
+      const ax = p.x + n.x*edgeL*s, az = p.z + n.z*edgeL*s, ay = heights[i];
+      const bx = p.x + n.x*outW*s,  bz = p.z + n.z*outW*s;
+      const cx = q.x + n2.x*edgeL*s, cz = q.z + n2.z*edgeL*s, cy = heights[j];
+      const dx = q.x + n2.x*outW*s,  dz = q.z + n2.z*outW*s;
+      if (s < 0) addQuad(ax,ay,az, bx,0,bz, dx,0,dz, cx,cy,cz);
+      else       addQuad(bx,0,bz, ax,ay,az, cx,cy,cz, dx,0,dz);
+    }
+  }
+  if (idx.length){
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nor,3));
+    g.setIndex(idx);
+    const mesh = new THREE.Mesh(g, embMat);
+    mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+
+  /* 桥梁桥墩 */
+  const pierItems = [];
+  for (let i=0;i<N;i+=8){
+    if (bridgeMask[i] < 0.5) continue;
+    const h = heights[i];
+    if (h < 2) continue;
+    const p = pts[i], n = normals[i], t = T.tangents[i];
+    const ry = Math.atan2(t.x, t.z);
+    for (let s=-1;s<=1;s+=2){
+      pierItems.push({
+        x: p.x + n.x*(halfW*0.64)*s,
+        z: p.z + n.z*(halfW*0.64)*s,
+        y: (h - 0.4)/2,
+        ry, sx: 1.1, sy: h - 0.4, sz: 1.1
+      });
+    }
+  }
+  if (pierItems.length){
+    const mat = new THREE.MeshStandardMaterial({color:0x8a8f98, roughness:0.85, metalness:0.15});
+    group.add(instanced(new THREE.BoxGeometry(1,1,1), mat, pierItems, false));
+  }
+
+  (map.feats || []).forEach(f => {
+    if (f.type === 'tunnel') buildTunnel(f, group, T, map);
+  });
+}
+
+/* 竖墙几何：沿轨迹在指定横向位置竖立一段墙体 */
+function wallRibbon(pts, normals, lat, hts, baseY, h){
+  const count = pts.length;
+  const pos = [], nor = [], uv = [], idx = [];
+  for (let i=0;i<count;i++){
+    const p = pts[i], n = normals[i];
+    const x = p.x + n.x*lat, z = p.z + n.z*lat;
+    const y0 = (hts ? hts[i] : 0) + baseY;
+    pos.push(x, y0, z, x, y0+h, z);
+    nor.push(-n.x, 0, -n.z, -n.x, 0, -n.z);
+    uv.push(i/(count-1), 0, i/(count-1), 1);
+  }
+  for (let i=0;i<count-1;i++){
+    const o = i*2;
+    idx.push(o, o+2, o+1, o+1, o+2, o+3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor,3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv,2));
+  g.setIndex(idx);
+  return g;
+}
+
+/* 隧道洞体：侧墙 + 顶板 + 内部灯带 + 进出口门框 */
+function buildTunnel(f, group, T, map){
+  const { pts, normals, heights, halfW } = T;
+  const N = pts.length;
+  const i0 = Math.round(f.u0 * N), i1 = Math.round(f.u1 * N);
+  if (i1 - i0 < 6) return;
+  const sub = [], subN = [], subH = [];
+  for (let i=i0;i<=i1;i++){
+    const k = i % N;
+    sub.push(pts[k]); subN.push(normals[k]); subH.push(heights[k]);
+  }
+  const r = halfW + 1.15;
+  const H = 6.4;
+  const wallMat = new THREE.MeshStandardMaterial({
+    color: 0x4a525d, roughness: 0.9, metalness: 0.1,
+    emissive: 0x1b222b, emissiveIntensity: 0.9, side: THREE.DoubleSide
+  });
+  group.add(new THREE.Mesh(wallRibbon(sub, subN, -r, subH, 0, H), wallMat));
+  group.add(new THREE.Mesh(wallRibbon(sub, subN,  r, subH, 0, H), wallMat));
+  const ceilMat = new THREE.MeshStandardMaterial({
+    color: 0x515a66, roughness: 0.92, metalness: 0.05,
+    emissive: 0x1c232c, emissiveIntensity: 0.8, side: THREE.DoubleSide
+  });
+  group.add(new THREE.Mesh(ribbonGeometry(sub, subN, -r, r, H, subH, false), ceilMat));
+  const lampMat = new THREE.MeshBasicMaterial({color: 0xffe0a0});
+  group.add(new THREE.Mesh(ribbonGeometry(sub, subN, -r+0.12, -r+0.5, H*0.62, subH, false), lampMat));
+  group.add(new THREE.Mesh(ribbonGeometry(sub, subN,  r-0.5,  r-0.12, H*0.62, subH, false), lampMat));
+  /* 顶部灯管 */
+  group.add(new THREE.Mesh(ribbonGeometry(sub, subN, -0.5, 0.5, H-0.07, subH, false), lampMat));
+
+  /* 隧道内补光（每段隧道一盏，避免内部漆黑） */
+  const mid = Math.floor((i0+i1)/2) % N;
+  const glow = new THREE.PointLight(0xffd9a0, 130, Math.max(40, (i1-i0)*T.ds*0.9), 2);
+  glow.position.set(pts[mid].x, heights[mid] + 4.2, pts[mid].z);
+  group.add(glow);
+
+  /* 进出口门框 */
+  const frameMat = new THREE.MeshStandardMaterial({
+    color: 0x1a1e25, roughness: 0.5, metalness: 0.5,
+    emissive: new THREE.Color(map.accent), emissiveIntensity: 0.25
+  });
+  [i0, i1].forEach(k0 => {
+    const p = pts[k0 % N], n = normals[k0 % N], t = T.tangents[k0 % N];
+    const g = new THREE.Group();
+    g.position.set(p.x, heights[k0 % N], p.z);
+    g.rotation.y = Math.atan2(t.x, t.z);
+    const pillarGeo = new THREE.BoxGeometry(0.9, H + 1.2, 1.4);
+    [-r-0.45, r+0.45].forEach(x => {
+      const m = new THREE.Mesh(pillarGeo, frameMat);
+      m.position.set(x, (H+1.2)/2, 0);
+      g.add(m);
+    });
+    const beam = new THREE.Mesh(new THREE.BoxGeometry((r+0.9)*2, 0.9, 1.4), frameMat);
+    beam.position.y = H + 0.75;
+    g.add(beam);
+    group.add(g);
+  });
 }
 
 function buildSky(map){
@@ -1624,6 +1852,47 @@ function sampleSpots(track, count, rMin, rMax, minDist){
 function buildDecor(map, track){
   const minD = track.halfW + 9;
   lavaPools = [];
+
+  /* 城区车流：白天的商业街区楼群 */
+  if (map.decor === 'downtown'){
+    const spots = sampleSpots(track, 160, 60, 820, track.halfW + 26);
+    const palette = [0x8b95a3,0x76808d,0x9aa3ad,0x6a7482,0xa8afb8,0x5f6a78];
+    const bodies = [];
+    const tops = [];
+    spots.forEach(s => {
+      const h = 14 + Math.random()*66;
+      const w = 9 + Math.random()*15;
+      const d = 9 + Math.random()*15;
+      const ry = Math.random()*Math.PI;
+      bodies.push({x:s.x, z:s.z, y:h/2, ry, sx:w, sy:h, sz:d, color: palette[(Math.random()*palette.length)|0]});
+      if (Math.random() < 0.45){
+        tops.push({x:s.x, z:s.z, y:h+0.7, ry, sx:w*0.42, sy:1.4, sz:d*0.42, color:0x4d5663});
+      }
+    });
+    const winCanvas = makeCanvas(128,256,(ctx,w,h)=>{
+      ctx.fillStyle = '#5b6874'; ctx.fillRect(0,0,w,h);
+      const cols = 6, rows = 16, cw = w/cols, ch = h/rows;
+      for (let y=0;y<rows;y++){
+        for (let x=0;x<cols;x++){
+          ctx.fillStyle = Math.random() < 0.5 ? '#a9c9dd' : '#8fb2c9';
+          ctx.globalAlpha = 0.35 + Math.random()*0.45;
+          ctx.fillRect(x*cw+cw*0.16, y*ch+ch*0.2, cw*0.68, ch*0.55);
+        }
+      }
+      ctx.globalAlpha = 1;
+    });
+    const winTex = canvasTex(winCanvas, 1, 1);
+    const bodyMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff, roughness: 0.62, metalness: 0.18,
+      emissiveMap: winTex, emissive: 0xffffff, emissiveIntensity: 0.18
+    });
+    scene.add(instanced(new THREE.BoxGeometry(1,1,1), bodyMat, bodies, true));
+    if (tops.length){
+      const topMat = new THREE.MeshStandardMaterial({color:0x5a636e, roughness:0.8, metalness:0.2});
+      scene.add(instanced(new THREE.BoxGeometry(1,1,1), topMat, tops, false));
+    }
+    return;
+  }
 
   if (map.decor === 'city'){
     const spots = sampleSpots(track, 150, 70, 780, track.halfW + 30);
@@ -2236,7 +2505,7 @@ function renderCarPreview(dt){
 const race = {
   state: 'menu',
   map: null, track: null,
-  player: null, ais: [],
+  player: null, ais: [], traffic: [],
   time: 0, lapStart: 0, completedLaps: 0, lapTimes: [],
   bestLap: Infinity, lastLap: Infinity,
   countdown: 0, lastCount: 4,
@@ -2261,9 +2530,21 @@ function trackSample(s){
   const t = track.tangents[i0], t2 = track.tangents[i1];
   return {
     x: lerp(p.x,p2.x,fr), z: lerp(p.z,p2.z,fr),
+    y: lerp(track.heights[i0], track.heights[i1], fr),
     nx: lerp(n.x,n2.x,fr), nz: lerp(n.z,n2.z,fr),
     tx: lerp(t.x,t2.x,fr), tz: lerp(t.z,t2.z,fr)
   };
+}
+
+/* 指定赛道里程处的高程 */
+function trackHeightAtS(s){
+  const track = race.track;
+  if (!track || !track.heights) return 0;
+  const f = mod(s, track.L) / track.L * track.N;
+  const i0 = Math.floor(f) % track.N;
+  const i1 = (i0+1) % track.N;
+  const fr = f - Math.floor(f);
+  return lerp(track.heights[i0], track.heights[i1], fr);
 }
 
 function createPlayerState(def, gridP, lateral){
@@ -2272,12 +2553,12 @@ function createPlayerState(def, gridP, lateral){
     def, mesh: built.group, body: built.body, wheels: built.wheels,
     pos: new THREE.Vector3(), vel: new THREE.Vector3(),
     h: 0, idx: 0, p: gridP, lastS: 0, vf: 0, steerVis: 0,
-    roll: 0, pitch: 0, offroad: false,
+    roll: 0, pitch: 0, offroad: false, lat: lateral,
     nitro: 100, nitroActive: false
   };
   const s = mod(gridP, race.track.L);
   const smp = trackSample(s);
-  st.pos.set(smp.x + smp.nx*lateral, 0, smp.z + smp.nz*lateral);
+  st.pos.set(smp.x + smp.nx*lateral, smp.y, smp.z + smp.nz*lateral);
   st.h = Math.atan2(smp.tx, smp.tz);
   st.idx = Math.floor(s / race.track.L * race.track.N) % race.track.N;
   st.lastS = s;
@@ -2298,7 +2579,7 @@ function createAIState(def, gridP, lateral, index){
   };
   const s = mod(gridP, race.track.L);
   const smp = trackSample(s);
-  st.mesh.position.set(smp.x + smp.nx*lateral, 0, smp.z + smp.nz*lateral);
+  st.mesh.position.set(smp.x + smp.nx*lateral, smp.y, smp.z + smp.nz*lateral);
   st.mesh.rotation.y = Math.atan2(smp.tx, smp.tz);
   scene.add(st.mesh);
   return st;
@@ -2367,6 +2648,104 @@ function initRaceWorld(){
 
   camInit = false;
   updateRaceCamera(0.016);
+
+  /* 社会车辆：仅在城区车流地图生成，构成慢速移动障碍 */
+  race.traffic = [];
+  if (race.map.traffic) createTraffic(race.map.traffic);
+}
+
+/* 社会车辆模型：普通轿车 / 货车，车头朝 +Z（与赛道前进方向一致） */
+function buildTrafficMesh(kind){
+  const group = new THREE.Group();
+  const palette = [0xd9dee6,0x2b313b,0x8f2a2e,0x24508c,0xcaa23c,0x3f6b52,0x9aa0a8,0xe8e2d2];
+  const bodyMat = new THREE.MeshStandardMaterial({
+    color: palette[(Math.random()*palette.length)|0], roughness: 0.42, metalness: 0.35
+  });
+  const glassMat = new THREE.MeshStandardMaterial({color:0x151d28, roughness:0.18, metalness:0.6});
+  const wheelMat = new THREE.MeshStandardMaterial({color:0x0b0d10, roughness:0.92});
+  const headMat = new THREE.MeshBasicMaterial({color:0xfff4cc});
+  const tailMat = new THREE.MeshBasicMaterial({color:0xff3b2f});
+
+  const wheelGeo = new THREE.CylinderGeometry(0.43, 0.43, 0.34, 12);
+  wheelGeo.rotateZ(Math.PI/2);
+  const addWheel = (x, z, r) => {
+    const w = new THREE.Mesh(wheelGeo, wheelMat);
+    w.position.set(x, r, z);
+    w.scale.setScalar(r/0.43);
+    group.add(w);
+  };
+  const addLamp = (x, y, z, mat, w) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w || 0.36, 0.2, 0.1), mat);
+    m.position.set(x, y, z);
+    group.add(m);
+  };
+
+  if (kind === 'truck'){
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(2.3, 2.1, 2.4), bodyMat);
+    cab.position.set(0, 1.55, 2.9);
+    group.add(cab);
+    const wind = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.8, 0.12), glassMat);
+    wind.position.set(0, 1.95, 4.08);
+    group.add(wind);
+    const cargo = new THREE.Mesh(new THREE.BoxGeometry(2.45, 2.7, 4.9), new THREE.MeshStandardMaterial({
+      color: 0xe9ebee, roughness: 0.72, metalness: 0.12
+    }));
+    cargo.position.set(0, 2.0, -0.9);
+    group.add(cargo);
+    addWheel(-1.08, 2.6, 0.52); addWheel(1.08, 2.6, 0.52);
+    addWheel(-1.08, -2.0, 0.52); addWheel(1.08, -2.0, 0.52);
+    addWheel(-1.08, -3.0, 0.52); addWheel(1.08, -3.0, 0.52);
+    addLamp(-0.75, 0.95, 4.12, headMat);
+    addLamp( 0.75, 0.95, 4.12, headMat);
+    addLamp(-0.9, 1.1, -3.38, tailMat);
+    addLamp( 0.9, 1.1, -3.38, tailMat);
+  } else {
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.64, 4.15), bodyMat);
+    body.position.y = 0.64;
+    group.add(body);
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.66, 2.15), glassMat);
+    cabin.position.set(0, 1.2, -0.18);
+    group.add(cabin);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.14, 2.2), bodyMat);
+    roof.position.set(0, 1.56, -0.18);
+    group.add(roof);
+    addWheel(-0.94, 1.28, 0.43); addWheel(0.94, 1.28, 0.43);
+    addWheel(-0.94, -1.28, 0.43); addWheel(0.94, -1.28, 0.43);
+    addLamp(-0.62, 0.72, 2.09, headMat);
+    addLamp( 0.62, 0.72, 2.09, headMat);
+    addLamp(-0.66, 0.78, -2.09, tailMat);
+    addLamp( 0.66, 0.78, -2.09, tailMat);
+  }
+  group.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return group;
+}
+
+function createTraffic(count){
+  const track = race.track;
+  const total = clamp(count|0, 4, 16);
+  for (let i=0;i<total;i++){
+    const truck = Math.random() < 0.3;
+    const kind = truck ? 'truck' : 'car';
+    const mesh = buildTrafficMesh(kind);
+    scene.add(mesh);
+    const lane = (Math.random() < 0.5 ? -1 : 1) * (track.halfW*0.42) * (0.8 + Math.random()*0.3);
+    const p = track.L * (0.10 + 0.82 * ((i + Math.random()*0.5) / total));
+    const speed = truck ? 7 + Math.random()*3.5 : 11 + Math.random()*5;
+    const t = {
+      kind, mesh, p, offset: lane, speed, baseSpeed: speed,
+      radius: truck ? 3.6 : 2.7
+    };
+    placeTraffic(t);
+    race.traffic.push(t);
+  }
+}
+
+function placeTraffic(t){
+  const track = race.track;
+  const smp = trackSample(t.p);
+  t.mesh.position.set(smp.x + smp.nx*t.offset, smp.y, smp.z + smp.nz*t.offset);
+  const hF = trackHeightAtS(t.p + 2.0), hB = trackHeightAtS(t.p - 2.0);
+  t.mesh.rotation.set(-Math.atan2(hF - hB, 4.0), Math.atan2(smp.tx, smp.tz), 0, 'YXZ');
 }
 
 /* =========================================================
@@ -2451,6 +2830,9 @@ function stepPlayer(dt){
 
   const q = nearestTrack(p.pos, p.idx);
   p.idx = q.idx;
+  p.lat = q.lat;
+  /* 跟随赛道高程（低难度地图恒为 0，不影响原有平面物理） */
+  p.pos.y = trackHeightAtS(q.s);
   const halfW = track.halfW;
   p.offroad = Math.abs(q.lat) > halfW - 0.9;
 
@@ -2532,7 +2914,9 @@ function stepPlayer(dt){
 
   /* 视觉 */
   p.mesh.position.copy(p.pos);
-  p.mesh.rotation.y = p.h;
+  /* 车身随坡度俯仰，避免上坡时车头扎进路面 */
+  const hFront = trackHeightAtS(q.s + 2.4), hBack = trackHeightAtS(q.s - 2.4);
+  p.mesh.rotation.set(-Math.atan2(hFront - hBack, 4.8), p.h, 0, 'YXZ');
   p.roll = lerp(p.roll, steerInput * 0.06 * clamp(spd/26,0,1) + clamp(vr*0.008,-0.06,0.06), 1-Math.exp(-9*dt));
   p.pitch = lerp(p.pitch, (thr ? -0.022 : 0) + (brk ? 0.03 : 0), 1-Math.exp(-7*dt));
   p.body.rotation.z = p.roll;
@@ -2555,26 +2939,50 @@ function triggerHit(){
 /* =========================================================
    10. AI
    ========================================================= */
+/* 按进度 + 车道偏移刷新 AI 车辆位置（跟随赛道高程） */
+function placeAI(ai){
+  const track = race.track;
+  const smp = trackSample(ai.p);
+  const off = ai.offset * (0.86 + 0.14*Math.sin(ai.p*0.05 + ai.phase));
+  ai.mesh.position.set(smp.x + smp.nx*off, smp.y, smp.z + smp.nz*off);
+  const hF = trackHeightAtS(ai.p + 2.4), hB = trackHeightAtS(ai.p - 2.4);
+  ai.mesh.rotation.set(-Math.atan2(hF - hB, 4.8), Math.atan2(smp.tx, smp.tz), 0, 'YXZ');
+}
+
 function stepAI(ai, dt){
   const track = race.track;
+  const L = track.L;
   const diffK = settings.difficulty === 'easy' ? 0.87 : (settings.difficulty === 'hard' ? 1.10 : 1);
   const crowdK = 1 - Math.max(0, race.ais.length - 3) * 0.018;
   let target = ai.base * diffK * crowdK;
-  const idx = Math.floor(mod(ai.p, track.L) / track.L * track.N) % track.N;
+  const idx = Math.floor(mod(ai.p, L) / L * track.N) % track.N;
   target *= track.speedFactor[idx];
 
   const gap = (race.player ? race.player.p : 0) - ai.p;
   if (gap > 70) target *= 1.10;
   else if (gap < -90) target *= 0.93;
 
-  ai.speed += (target - ai.speed) * Math.min(1, dt*1.8);
-  ai.p += ai.speed * dt;
+  /* 跟车：前方同车道存在更慢的车（AI / 玩家 / 社会车辆）时提前收油，
+     避免直接追尾穿模；横向错车由后面的分离处理负责拉开 */
+  let cap = target;
+  const myS = mod(ai.p, L);
+  const checkAhead = (op, ooff, ospd) => {
+    const ahead = mod(op - myS, L);
+    if (ahead < 0.8 || ahead > 22) return;
+    if (Math.abs(ooff - ai.offset) > 3.2) return;
+    const safe = ospd * 0.95 + Math.max(0, ahead - 5) * 2.8;
+    if (safe < cap) cap = safe;
+  };
+  race.ais.forEach(o => { if (o !== ai) checkAhead(o.p, o.offset, o.speed); });
+  const pl = race.player;
+  if (pl) checkAhead(pl.p, pl.lat || 0, Math.abs(pl.vf || 0));
+  (race.traffic || []).forEach(t => checkAhead(t.p, t.offset, t.speed));
+  cap = Math.max(cap, 5);
 
-  const s = mod(ai.p, track.L);
-  const smp = trackSample(s);
-  const off = ai.offset * (0.85 + 0.15*Math.sin(ai.p*0.05 + ai.phase));
-  ai.mesh.position.set(smp.x + smp.nx*off, 0, smp.z + smp.nz*off);
-  ai.mesh.rotation.y = Math.atan2(smp.tx, smp.tz);
+  ai.speed += (cap - ai.speed) * Math.min(1, dt*1.8);
+  if (ai.speed < 0) ai.speed = 0;
+  ai.p += ai.speed * dt;
+  placeAI(ai);
 
   ai.wheels.forEach(w => { w.spin.rotation.x -= ai.speed*dt/0.46; });
 
@@ -2613,6 +3021,100 @@ function stepAI(ai, dt){
       }
     }
   }
+}
+
+/* 车辆分离：保证 AI 之间、AI 与社会车辆之间不会叠在一起。
+   优先横向错开（调整车道偏移），横向没有空间时再沿赛道纵向让开。 */
+function separateCars(){
+  const track = race.track;
+  if (!track) return;
+  const ais = race.ais;
+  if (!ais.length) return;
+  const maxOff = track.halfW - 2.0;
+  const R = 3.35;
+  const L = track.L;
+  for (let iter=0; iter<5; iter++){
+    let moved = false;
+
+    /* AI ↔ AI */
+    for (let i=0;i<ais.length;i++){
+      for (let j=i+1;j<ais.length;j++){
+        const a = ais[i], b = ais[j];
+        const dx = b.mesh.position.x - a.mesh.position.x;
+        const dz = b.mesh.position.z - a.mesh.position.z;
+        const d = Math.hypot(dx, dz);
+        if (d >= R) continue;
+        const need = R - d + 0.05;
+        const latDiff = b.offset - a.offset;
+        if (Math.abs(latDiff) > 0.5){
+          const dir = latDiff > 0 ? 1 : -1;
+          a.offset = clamp(a.offset - dir*need*0.55, -maxOff, maxOff);
+          b.offset = clamp(b.offset + dir*need*0.55, -maxOff, maxOff);
+        }
+        /* 纵向再补一点，避免横向被道路边界卡住时仍然重叠 */
+        if (a.p <= b.p) a.p -= need*0.5;
+        else b.p -= need*0.5;
+        placeAI(a);
+        placeAI(b);
+        moved = true;
+      }
+    }
+
+    /* AI ↔ 社会车辆 */
+    const traffic = race.traffic || [];
+    for (let k=0;k<traffic.length;k++){
+      const t = traffic[k];
+      for (let i=0;i<ais.length;i++){
+        const a = ais[i];
+        const dx = a.mesh.position.x - t.mesh.position.x;
+        const dz = a.mesh.position.z - t.mesh.position.z;
+        const d = Math.hypot(dx, dz);
+        const R2 = t.radius + 1.7;
+        if (d <= 0.001 || d >= R2) continue;
+        const push = R2 - d;
+        const sign = (a.offset - t.offset) >= 0 ? 1 : -1;
+        a.offset = clamp(a.offset + sign*push*0.6, -maxOff, maxOff);
+        /* 按双方在赛道上的先后关系纵向让开 */
+        const ahead = mod(t.p - a.p, L);
+        a.p += (ahead < L/2 ? -1 : 1) * push * 0.5;
+        placeAI(a);
+        moved = true;
+      }
+    }
+
+    if (!moved) break;
+  }
+}
+
+/* 社会车辆：沿赛道同向行驶的慢速交通，撞到玩家会把玩家顶开 */
+function stepTraffic(dt){
+  const track = race.track;
+  if (!track || !race.traffic.length) return;
+  race.traffic.forEach(t => {
+    t.speed += (t.baseSpeed - t.speed) * Math.min(1, dt*0.8);
+    t.p += t.speed * dt;
+    placeTraffic(t);
+  });
+
+  const p = race.player;
+  if (!p) return;
+  race.traffic.forEach(t => {
+    const dx = p.pos.x - t.mesh.position.x;
+    const dz = p.pos.z - t.mesh.position.z;
+    const d = Math.hypot(dx, dz);
+    const R = t.radius + 1.3;
+    if (d <= 0.001 || d >= R) return;
+    const nx = dx/d, nz = dz/d;
+    p.pos.x += nx * (R - d);
+    p.pos.z += nz * (R - d);
+    const vn = p.vel.x*nx + p.vel.z*nz;
+    if (vn < 0){
+      p.vel.x -= nx * vn * 1.35;
+      p.vel.z -= nz * vn * 1.35;
+      if (-vn > 4) triggerHit();
+    }
+    t.speed = Math.max(t.speed * 0.97, 4);
+  });
 }
 
 /* =========================================================
@@ -3015,6 +3517,7 @@ function quitToMenu(){
   el.touch.classList.remove('on');
   race.player = null;
   race.ais = [];
+  race.traffic = [];
   race.track = null;
   race.map = null;
   el.menu.classList.remove('hidden');
@@ -3241,12 +3744,13 @@ function resetCar(){
   const track = race.track;
   const s = mod(p.p, track.L);
   const smp = trackSample(s);
-  p.pos.set(smp.x, 0, smp.z);
+  p.pos.set(smp.x, smp.y, smp.z);
   p.h = Math.atan2(smp.tx, smp.tz);
   p.vel.set(0,0,0);
   p.idx = Math.floor(s / track.L * track.N) % track.N;
   p.lastS = s;
   p.vf = 0;
+  p.lat = 0;
   p.mesh.position.copy(p.pos);
   p.mesh.rotation.y = p.h;
   toast('已归位');
@@ -4410,6 +4914,8 @@ function updateRaceFrame(dt){
     race.time += dt;
     stepPlayer(dt);
     race.ais.forEach(a => stepAI(a, dt));
+    stepTraffic(dt);
+    separateCars();
     checkLap();
     updateRaceCamera(dt);
     updateHUD();
@@ -4419,6 +4925,8 @@ function updateRaceFrame(dt){
 
   if (race.state === 'finished'){
     race.ais.forEach(a => stepAI(a, dt));
+    stepTraffic(dt);
+    separateCars();
     updateRaceCamera(dt);
     updateHUD();
     updateAudio();
