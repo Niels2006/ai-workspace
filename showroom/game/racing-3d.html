@@ -939,7 +939,7 @@ const MAPS = [
    hemi:{sky:0x93a7ff, ground:0x1a1038, i:0.95}, sun:{color:0xbfc8ff, i:1.15, pos:[180,240,-120]},
    envTop:'#0b1026', envBottom:'#2a1b4e', decor:'city', night:true,
    elev:{amp:7, waves:2},
-   feats:[{type:'bridge',u0:0.30,u1:0.42,h:10},{type:'tunnel',u0:0.66,u1:0.72}],
+   feats:[{type:'bridge',u0:0.30,u1:0.42,h:10,cross:'river'},{type:'tunnel',u0:0.66,u1:0.72}],
    desc:'午夜高架环线，霓虹穿城'},
   {id:'desert', name:'烈日沙海', en:'DUNE SEA', difficulty:1, width:19,
    shape:[[110,-210],[240,-120],[300,-20],[300,100],[180,180],[40,180],[40,120],[-60,120],[-60,180],[-190,180],[-300,90],[-300,-130],[-200,-210]],
@@ -959,7 +959,7 @@ const MAPS = [
    hemi:{sky:0xd8efff, ground:0xffffff, i:1.0}, sun:{color:0xffffff, i:2.4, pos:[150,220,90]},
    envTop:'#cfe9ff', envBottom:'#ffffff', decor:'arctic', night:false,
    elev:{amp:9, waves:2},
-   feats:[{type:'tunnel',u0:0.38,u1:0.45},{type:'bridge',u0:0.74,u1:0.84,h:11}],
+   feats:[{type:'tunnel',u0:0.38,u1:0.45},{type:'bridge',u0:0.74,u1:0.84,h:11,cross:'river'}],
    desc:'冰封高原的连续弯，雪面反光刺眼'},
   {id:'volcano', name:'熔岩炼狱', en:'LAVA PIT', difficulty:3, width:15.5,
    shape:[[200,-120],[160,0],[240,110],[80,190],[-80,190],[-210,90],[-140,-20],[-230,-130],[0,-240]],
@@ -970,7 +970,7 @@ const MAPS = [
    hemi:{sky:0xff7a3a, ground:0x180a08, i:0.62}, sun:{color:0xff8a44, i:1.35, pos:[-140,150,-200]},
    envTop:'#3a0f08', envBottom:'#120605', decor:'volcano', night:true,
    elev:{amp:12, waves:3},
-   feats:[{type:'bridge',u0:0.18,u1:0.27,h:12},{type:'tunnel',u0:0.58,u1:0.65}],
+   feats:[{type:'bridge',u0:0.18,u1:0.27,h:12,cross:'lava'},{type:'tunnel',u0:0.58,u1:0.65}],
    desc:'熔岩裂缝之间的窄路，火光与暗夜交错'},
   {id:'coast', name:'碧海海岸', en:'COASTLINE', difficulty:1, width:19,
    shape:[[80,-210],[220,-140],[280,-20],[240,110],[120,190],[-40,210],[-180,150],[-280,40],[-270,-140],[-170,-220]],
@@ -990,7 +990,7 @@ const MAPS = [
    hemi:{sky:0xffdcec, ground:0x43543a, i:1.0}, sun:{color:0xffe6cc, i:2.4, pos:[160,210,120]},
    envTop:'#ffc4d8', envBottom:'#7d8f6a', decor:'sakura', night:false,
    elev:{amp:8, waves:2},
-   feats:[{type:'tunnel',u0:0.30,u1:0.37},{type:'bridge',u0:0.66,u1:0.76,h:9}],
+   feats:[{type:'tunnel',u0:0.30,u1:0.37},{type:'bridge',u0:0.66,u1:0.76,h:9,cross:'river'}],
    desc:'春日樱花夹道的山地连续弯，两侧落英纷飞'},
   {id:'moon', name:'静海月面', en:'MARE SERENITATIS', difficulty:2, width:18,
    shape:[[-40,-240],[170,-190],[260,-60],[220,60],[110,20],[80,120],[190,190],[-30,220],[-180,130],[-270,0],[-240,-160]],
@@ -1001,7 +1001,7 @@ const MAPS = [
    hemi:{sky:0xaab6cf, ground:0x262a32, i:0.55}, sun:{color:0xffffff, i:2.1, pos:[-180,220,-100]},
    envTop:'#0b1222', envBottom:'#2c3138', decor:'moon', night:true,
    elev:{amp:9, waves:2},
-   feats:[{type:'bridge',u0:0.22,u1:0.32,h:10},{type:'tunnel',u0:0.62,u1:0.69}],
+   feats:[{type:'bridge',u0:0.22,u1:0.32,h:10,cross:'chasm'},{type:'tunnel',u0:0.62,u1:0.69}],
    desc:'低重力月面环形山赛道，光束与陨石坑交错'},
   {id:'forest', name:'云杉林道', en:'SPRUCE FOREST', difficulty:1, width:18.5,
    shape:[[30,-170],[30,-90],[160,-90],[160,-10],[20,-10],[20,70],[160,70],[160,150],[-120,150],[-250,60],[-250,-170]],
@@ -1021,7 +1021,7 @@ const MAPS = [
    hemi:{sky:0xdbeaff, ground:0x4a4f58, i:0.95}, sun:{color:0xfff0d6, i:2.2, pos:[180,260,120]},
    envTop:'#cfe2f5', envBottom:'#6a7480', decor:'downtown', night:false,
    elev:{amp:4.5, waves:2},
-   feats:[{type:'tunnel',u0:0.22,u1:0.29},{type:'bridge',u0:0.55,u1:0.65,h:8}],
+   feats:[{type:'tunnel',u0:0.22,u1:0.29},{type:'bridge',u0:0.55,u1:0.65,h:8,cross:'road'}],
    traffic:10,
    desc:'城市主干道，社会车辆与货车混行，随时可能挡路'}
 ];
@@ -1634,7 +1634,12 @@ function buildTrackStructures(map, group, T){
   }
 
   (map.feats || []).forEach(f => {
-    if (f.type === 'tunnel') buildTunnel(f, group, T, map);
+    if (f.type === 'bridge') buildUnderBridge(f, group, T, map);
+    if (f.type === 'tunnel'){
+      if (map.decor === 'downtown') buildOverpass(f, group, T, map);
+      else buildMountain(f, group, T, map);
+      buildTunnel(f, group, T, map);
+    }
   });
 }
 
@@ -1719,6 +1724,269 @@ function buildTunnel(f, group, T, map){
     g.add(beam);
     group.add(g);
   });
+}
+
+/* ---------------------------------------------------------
+   6.2 真实地形逻辑：隧道必须穿山（或城区下穿）、桥下必须有河/路
+   --------------------------------------------------------- */
+
+/* 网格曲面：fn(i,j) -> [x,y,z]，自动计算法线 */
+function gridMesh(segsU, segsV, fn, mat){
+  const pos = [], nor = [], idx = [];
+  for (let i=0;i<=segsU;i++){
+    for (let j=0;j<=segsV;j++){
+      const p = fn(i,j);
+      pos.push(p[0], p[1], p[2]);
+      nor.push(0,1,0);
+    }
+  }
+  for (let i=0;i<segsU;i++){
+    for (let j=0;j<segsV;j++){
+      const o = i*(segsV+1)+j;
+      idx.push(o, o+(segsV+1), o+1,  o+1, o+(segsV+1), o+(segsV+2));
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor,3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, mat);
+  m.receiveShadow = true;
+  return m;
+}
+
+/* 隧道穿山：在隧道周围堆起主题化山体（台地剖面 + 两侧斜坡），
+   隧道段上方加山顶盖，两端洞口用竖直岩面框住黑暗开口，
+   避免出现"凭空悬浮的隧道" */
+function buildMountain(f, group, T, map){
+  const { pts, normals, tangents, heights, halfW } = T;
+  const N = pts.length;
+  const i0 = Math.round(f.u0*N), i1 = Math.round(f.u1*N);
+  if (i1 - i0 < 6) return;
+
+  const decor = map.decor;
+  const THEMES = {
+    arctic:  { rock:0xb8c6d4, snow:0xf5fbff, peak:22, W:52 },
+    sakura:  { rock:0x6e7d48, snow:0,        peak:20, W:50 },
+    volcano: { rock:0x271c17, snow:0,        peak:26, W:54, dark:true },
+    moon:    { rock:0x6b6f78, snow:0,        peak:21, W:52 },
+    city:    { rock:0x463a66, snow:0,        peak:19, W:48, dark:true }
+  };
+  const th = THEMES[decor] || { rock:0x554b42, snow:0, peak:18, W:46 };
+  const peakH = th.peak, W = th.W;
+  const H = 6.4;                  // 隧道净高（与 buildTunnel 一致）
+  const roadHalf = halfW + 2.4;   // 隧道开口半宽
+  const ext = Math.max(10, Math.round((i1-i0)*0.5));
+  const a = Math.max(0, i0-ext), b = Math.min(N-1, i1+ext);
+
+  const mat = new THREE.MeshStandardMaterial({
+    color: th.rock, roughness: 0.97, metalness: 0.03,
+    flatShading: true, side: THREE.DoubleSide
+  });
+  if (th.dark){ mat.emissive = new THREE.Color(th.rock); mat.emissiveIntensity = 0.45; }
+
+  const wrap = i => ((i % N) + N) % N;
+  /* 沿 track 的包络：洞口两端山体最高，向远处逐渐没入地面 */
+  const taper = i => {
+    if (i <= i0) return smoothstep(a, i0, i);
+    if (i >= i1) return 1 - smoothstep(i1, b, i);
+    return 1;
+  };
+  /* 台地状剖面：|d|<W*0.5 时为平顶 1，到 W 降到 0 */
+  const profile = d => {
+    const ad = Math.abs(d);
+    if (ad < W*0.5) return 1;
+    return 1 - smoothstep(W*0.5, W, ad);
+  };
+  const jitter = (i, d) => Math.sin(i*0.9 + d*0.13)*1.1 + Math.sin(i*0.31 - d*0.21)*0.7;
+
+  const flankY = (i, d) => peakH * profile(d) * taper(i) + jitter(i, d) * (0.3 + profile(d)*0.7);
+  const capY   = (i, d) => peakH * taper(i) + jitter(i, d) * 0.6;
+
+  const flankPos = (i, d) => {
+    const k = wrap(a + i), p = pts[k], n = normals[k];
+    return [p.x + n.x*d, flankY(a+i, d), p.z + n.z*d];
+  };
+
+  /* 左 / 右侧山坡 */
+  const leftDs  = [-W, -W*0.78, -W*0.62, -W*0.5, -roadHalf];
+  const rightDs = leftDs.map(d => -d);
+  const nU = b - a;
+  group.add(gridMesh(nU, leftDs.length-1,  (i,j)=>flankPos(i, leftDs[j]),  mat));
+  group.add(gridMesh(nU, rightDs.length-1, (i,j)=>flankPos(i, rightDs[j]), mat));
+
+  /* 山顶盖：只在隧道段上方跨过开口 */
+  const topDs = [-roadHalf, -roadHalf*0.5, 0, roadHalf*0.5, roadHalf];
+  const nUt = i1 - i0;
+  group.add(gridMesh(nUt, topDs.length-1, (i,j)=>{
+    const k = wrap(i0 + i), p = pts[k], n = normals[k], d = topDs[j];
+    return [p.x + n.x*d, capY(i0+i, d), p.z + n.z*d];
+  }, mat));
+
+  /* 雪顶：极地图在台顶与上坡上部覆雪 */
+  if (th.snow){
+    const snowMat = new THREE.MeshStandardMaterial({color: th.snow, roughness: 0.8, metalness: 0, side: THREE.DoubleSide});
+    const snowDs = [-W*0.62, -W*0.42, -W*0.2, 0, W*0.2, W*0.42, W*0.62];
+    group.add(gridMesh(nU, snowDs.length-1, (i,j)=>{
+      const q = flankPos(i, snowDs[j]);
+      return [q[0], q[1] + 0.5, q[2]];
+    }, snowMat));
+  }
+
+  /* 洞口岩面：在隧道两端补竖直岩面，左/右/顶三块框住黑暗开口，挡住山体中空 */
+  [i0, i1].forEach(k0 => {
+    const k = wrap(k0), p = pts[k], t = tangents[k];
+    const base = heights[k];
+    const top = capY(k0, 0);
+    const openTop = base + H + 1.1;
+    const g = new THREE.Group();
+    g.position.set(p.x, 0, p.z);
+    g.rotation.y = Math.atan2(t.x, t.z);
+    const slab = (x0, x1, y0, y1) => {
+      if (y1 - y0 < 0.2 || x1 - x0 < 0.2) return;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(x1-x0, y1-y0, 1.4), mat);
+      m.position.set((x0+x1)/2, (y0+y1)/2, 0);
+      g.add(m);
+    };
+    slab(-W, -roadHalf, 0, top);
+    slab( roadHalf,  W, 0, top);
+    slab(-roadHalf, roadHalf, openTop, top);
+    group.add(g);
+  });
+}
+
+/* 城区隧道：不是穿山，而是从城市道路下方穿过（地下通道），
+   在隧道顶板上方建一条过街天桥 + 向两侧延伸的街道，结构符合城市逻辑 */
+function buildOverpass(f, group, T, map){
+  const { pts, normals, tangents, heights, halfW } = T;
+  const N = pts.length;
+  const i0 = Math.round(f.u0*N), i1 = Math.round(f.u1*N);
+  if (i1 - i0 < 6) return;
+  const ext = 5;
+  const a = Math.max(0, i0-ext), b = Math.min(N-1, i1+ext);
+  const sub = [], subN = [], subH = [];
+  for (let i=a;i<=b;i++){ const k = ((i%N)+N)%N; sub.push(pts[k]); subN.push(normals[k]); subH.push(heights[k]); }
+  const H = 6.4;
+  const deckY = H + 0.5;            // 顶板以上的桥面高程
+  const deckHalf = halfW + 5;       // 过街道路半宽
+  const asphalt = new THREE.MeshStandardMaterial({color: 0x333842, roughness: 0.92, metalness: 0.05, side: THREE.DoubleSide});
+  const curbMat = new THREE.MeshStandardMaterial({color: 0x9aa0a6, roughness: 0.8});
+  group.add(new THREE.Mesh(ribbonGeometry(sub, subN, -deckHalf, deckHalf, deckY, subH, false), asphalt));
+  group.add(new THREE.Mesh(ribbonGeometry(sub, subN,  deckHalf, deckHalf+0.5, deckY+0.18, subH, false), curbMat));
+  group.add(new THREE.Mesh(ribbonGeometry(sub, subN, -deckHalf-0.5, -deckHalf, deckY+0.18, subH, false), curbMat));
+  /* 桥面中央虚线 */
+  const dashMat = new THREE.MeshBasicMaterial({color: 0xf2c14e, transparent: true, opacity: 0.85});
+  group.add(new THREE.Mesh(ribbonGeometry(sub, subN, -0.15, 0.15, deckY+0.04, subH, false), dashMat));
+
+  /* 垂直于赛道向两侧延伸的街道，让过街天桥通向远方 */
+  const mid = (i0 + i1) >> 1, k = ((mid%N)+N)%N, t = tangents[k];
+  const armLen = 200, armW = (b - a + 1) * T.ds + 10;
+  const armGeo = new THREE.PlaneGeometry(armLen, armW);
+  armGeo.rotateX(-Math.PI/2);
+  const arm = new THREE.Mesh(armGeo, asphalt);
+  arm.rotation.y = Math.atan2(t.x, t.z);
+  arm.position.set(pts[k].x, heights[k] + deckY, pts[k].z);
+  group.add(arm);
+  const lineGeo = new THREE.PlaneGeometry(armLen*0.9, 0.35); lineGeo.rotateX(-Math.PI/2);
+  const line = new THREE.Mesh(lineGeo, dashMat);
+  line.rotation.y = Math.atan2(t.x, t.z);
+  line.position.set(pts[k].x, heights[k]+deckY+0.04, pts[k].z);
+  group.add(line);
+
+  /* 桥墩：过街桥两端的支撑柱 */
+  const pierMat = new THREE.MeshStandardMaterial({color: 0x8a8f98, roughness: 0.85, metalness: 0.15});
+  [i0, i1].forEach(k0 => {
+    const kk = ((k0%N)+N)%N, p = pts[kk], n = normals[kk];
+    for (let s=-1;s<=1;s+=2){
+      const m = new THREE.Mesh(new THREE.BoxGeometry(1.2, deckY-0.3, 1.2), pierMat);
+      m.position.set(p.x + n.x*(deckHalf-0.3)*s, (deckY-0.3)/2 + heights[kk], p.z + n.z*(deckHalf-0.3)*s);
+      group.add(m);
+    }
+  });
+}
+
+/* 桥下必须有东西：河流 / 熔岩 / 裂谷 / 公路横穿，桥不再架空在空地上。
+   城区桥(cross:'road')下方是一条过街道路，并摆放社会车辆。 */
+function buildUnderBridge(f, group, T, map){
+  const { pts, normals, tangents, heights, halfW } = T;
+  const N = pts.length;
+  const cross = f.cross || 'river';
+  const i0 = Math.round(f.u0*N), i1 = Math.round(f.u1*N);
+  const ext = Math.max(6, Math.round((i1-i0)*0.3));
+  const a = Math.max(0, i0-ext), b = Math.min(N-1, i1+ext);
+  const sub = [], subN = [];
+  for (let i=a;i<=b;i++){ const k = ((i%N)+N)%N; sub.push(pts[k]); subN.push(normals[k]); }
+  const halfWide = halfW + 15;     // 水面/路面半宽（比车道宽，露出两侧）
+  const bankOuter = halfWide + 6;
+
+  let surfMat, bankMat, yOff, isGlow = false;
+  if (cross === 'lava'){
+    surfMat = new THREE.MeshStandardMaterial({color: 0xff4a10, emissive: 0xff6a1a, emissiveIntensity: 1.3, roughness: 0.6, metalness: 0.1, side: THREE.DoubleSide});
+    bankMat = new THREE.MeshStandardMaterial({color: 0x1a120d, roughness: 1});
+    yOff = 0.12; isGlow = true;
+  } else if (cross === 'chasm'){
+    surfMat = new THREE.MeshStandardMaterial({color: 0x0a0c12, roughness: 1, metalness: 0, side: THREE.DoubleSide});
+    bankMat = new THREE.MeshStandardMaterial({color: 0x3a3d44, roughness: 0.95});
+    yOff = 0.04;
+  } else if (cross === 'road'){
+    surfMat = new THREE.MeshStandardMaterial({color: 0x2b2e36, roughness: 0.92, metalness: 0.05, side: THREE.DoubleSide});
+    bankMat = new THREE.MeshStandardMaterial({color: 0x6b7178, roughness: 0.85});
+    yOff = 0.05;
+  } else {
+    const waterCol = map.decor === 'arctic' ? 0x9fd6ff : (map.decor === 'sakura' ? 0x4f93b8 : 0x2a7fb8);
+    surfMat = new THREE.MeshStandardMaterial({color: waterCol, roughness: 0.22, metalness: 0.45, transparent: true, opacity: 0.92, side: THREE.DoubleSide});
+    bankMat = new THREE.MeshStandardMaterial({color: map.decor === 'arctic' ? 0xcdd9e2 : 0x6b5a3e, roughness: 0.95});
+    yOff = 0.08;
+  }
+
+  /* 沿桥的主体条带 */
+  group.add(new THREE.Mesh(ribbonGeometry(sub, subN, -halfWide, halfWide, yOff, undefined, false), surfMat));
+  /* 两岸 */
+  group.add(new THREE.Mesh(ribbonGeometry(sub, subN,  halfWide, bankOuter, 0.02, undefined, false), bankMat));
+  group.add(new THREE.Mesh(ribbonGeometry(sub, subN, -bankOuter, -halfWide, 0.02, undefined, false), bankMat));
+
+  /* 垂直于桥向两侧延伸的支臂：看起来像一条真正横穿的河 / 路 */
+  const mid = (i0 + i1) >> 1, k = ((mid%N)+N)%N, t = tangents[k];
+  const armLen = 130, armW = (b - a + 1) * T.ds + 6;
+  const armGeo = new THREE.PlaneGeometry(armLen, armW);
+  armGeo.rotateX(-Math.PI/2);
+  const arm = new THREE.Mesh(armGeo, surfMat);
+  arm.rotation.y = Math.atan2(t.x, t.z);
+  arm.position.set(pts[k].x, yOff, pts[k].z);
+  group.add(arm);
+
+  /* 熔岩补光，让桥下有火光 */
+  if (isGlow){
+    const glow = new THREE.PointLight(0xff6a1a, 22, 38, 2);
+    glow.position.set(pts[k].x, yOff + 3, pts[k].z);
+    group.add(glow);
+  }
+
+  /* 城区桥下：过街道路上放几辆社会车辆，强化"桥下有路"的真实感 */
+  if (cross === 'road'){
+    const dashMat2 = new THREE.MeshBasicMaterial({color: 0xf2c14e, transparent: true, opacity: 0.8});
+    const lineGeo2 = new THREE.PlaneGeometry(armLen*0.92, 0.32); lineGeo2.rotateX(-Math.PI/2);
+    const line2 = new THREE.Mesh(lineGeo2, dashMat2);
+    line2.rotation.y = Math.atan2(t.x, t.z);
+    line2.position.set(pts[k].x, yOff + 0.03, pts[k].z);
+    group.add(line2);
+    const cars = 5;
+    for (let c=0;c<cars;c++){
+      const car = buildTrafficMesh(c === 0 || c === 4 ? 'truck' : 'car');
+      const along = (c - (cars-1)/2) * 22;
+      const lateral = (Math.random()*2-1) * (halfWide - 4);
+      const dir = c % 2 === 0 ? 1 : -1;
+      car.position.set(
+        pts[k].x + t.x*lateral + normals[k].x*along,
+        yOff + 0.05,
+        pts[k].z + t.z*lateral + normals[k].z*along
+      );
+      car.rotation.y = Math.atan2(normals[k].x, normals[k].z) + (dir<0 ? Math.PI : 0);
+      car.scale.setScalar(1.0 + Math.random()*0.15);
+      group.add(car);
+    }
+  }
 }
 
 function buildSky(map){
