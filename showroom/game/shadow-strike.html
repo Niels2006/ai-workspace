@@ -692,8 +692,8 @@ var ACTIONS = [
 
 var DEFAULT_BINDS = {
   forward:'KeyW', back:'KeyS', left:'KeyA', right:'KeyD',
-  jump:'Space', sprint:'ShiftLeft', crouch:'ControlLeft',
-  prone:'KeyC', leanLeft:'KeyQ', leanRight:'KeyE',
+  jump:'Space', sprint:'ShiftLeft', crouch:'KeyC',
+  prone:'KeyV', leanLeft:'KeyQ', leanRight:'KeyE',
   reload:'KeyR', swap:'KeyX',
   slot1:'Digit1', slot2:'Digit2', slot3:'Digit3',
   melee:'Digit4', throw:'Digit5', med:'KeyH',
@@ -853,6 +853,28 @@ cfg.loadout.sec = 'pistol';
 if(cfg.loadout.p1 === 'pistol') cfg.loadout.p1 = 'rifle';
 if(cfg.loadout.p2 === 'pistol') cfg.loadout.p2 = 'smg';
 if(cfg.loadout.p1 === cfg.loadout.p2) cfg.loadout.p2 = (cfg.loadout.p1 === 'smg') ? 'rifle' : 'smg';
+
+/* 旧配置迁移：蹲伏若绑在 Ctrl 上，蹲着前进就是 Ctrl+W（关闭标签页），
+   蹲着换弹就是 Ctrl+R（刷新页面），会让整局游戏瞬间消失。必须换到普通按键。 */
+(function migrateBrowserConflictKeys(){
+  var b = cfg.binds, changed = false;
+  function usedByOthers(action){
+    var used = {};
+    for(var k in b){ if(k !== action && b[k]) used[b[k]] = true; }
+    return used;
+  }
+  function remap(action, blocked, prefer){
+    if(blocked.indexOf(b[action]) < 0) return;
+    var used = usedByOthers(action);
+    for(var i=0; i<prefer.length; i++){
+      if(!used[prefer[i]]){ b[action] = prefer[i]; changed = true; return; }
+    }
+  }
+  remap('crouch', ['ControlLeft','ControlRight','MetaLeft','MetaRight'], ['KeyV','KeyZ','KeyB','KeyN']);
+  remap('slowWalk', ['AltLeft','AltRight'], ['KeyZ','KeyB','KeyN','KeyV']);
+  if(changed) saveCfg();
+})();
+
 function saveCfg(){
   try{ localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }catch(e){}
 }
@@ -5240,6 +5262,25 @@ function startGame(){
   window.addEventListener('popstate', function(){
     if(match.active && !match.over){
       try{ history.pushState({ ss:1 }, ''); }catch(e){}
+    }
+  });
+
+  // 对局中屏蔽会关闭/刷新页面的浏览器快捷键（Ctrl+W、Ctrl+R 等）
+  window.addEventListener('keydown', function(e){
+    if(!match.active) return;
+    if(e.ctrlKey || e.metaKey){
+      if(e.code === 'KeyW' || e.code === 'KeyR' || e.code === 'KeyT' || e.code === 'KeyN' || e.code === 'KeyS'){
+        e.preventDefault();
+      }
+    }
+  }, true);
+
+  // 兜底：对局中关闭或刷新页面需要二次确认，避免误触导致整局凭空消失
+  window.addEventListener('beforeunload', function(e){
+    if(match.active && !match.over){
+      e.preventDefault();
+      e.returnValue = '对局进行中，确定要离开吗？';
+      return e.returnValue;
     }
   });
 
