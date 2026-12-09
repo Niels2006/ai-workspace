@@ -229,7 +229,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.02;
+renderer.toneMappingExposure = 1.24;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 holder.appendChild(renderer.domElement);
@@ -312,7 +312,7 @@ const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({
 }));
 scene.add(stars);
 
-const hemi = new THREE.HemisphereLight(0xdcecf6, 0x6d7c5c, 0.56);
+const hemi = new THREE.HemisphereLight(0xdcecf6, 0x9c9a86, 0.6);
 scene.add(hemi);
 const ambient = new THREE.AmbientLight(0xffffff, 0.2);
 scene.add(ambient);
@@ -353,35 +353,40 @@ const CAT = {
 const plinthMat = new THREE.MeshStandardMaterial({ color: 0xbdbaaf, roughness: 0.94, metalness: 0.02 });
 const trimMat = new THREE.MeshStandardMaterial({ color: 0xe6e2d8, roughness: 0.82 });
 const metalMat = new THREE.MeshStandardMaterial({ color: 0xc6cdd2, roughness: 0.42, metalness: 0.55 });
-const roofSlate = new THREE.MeshStandardMaterial({ color: 0x4b515a, roughness: 0.74, metalness: 0.1, flatShading: true, side: THREE.DoubleSide });
+const roofSlate = new THREE.MeshStandardMaterial({ color: 0xa95f45, roughness: 0.86, metalness: 0.02, flatShading: true, side: THREE.DoubleSide });
 const greenRoofMat = new THREE.MeshStandardMaterial({ color: 0x7fa06a, roughness: 0.95 });
 const whiteRoofMat = new THREE.MeshStandardMaterial({ color: 0xdcdad0, roughness: 0.9 });
 const glassMat = new THREE.MeshStandardMaterial({ color: 0x9fc4cf, roughness: 0.12, metalness: 0.35,
   transparent: true, opacity: 0.55, side: THREE.DoubleSide });
 const windowMats = [];
 
-/* --- 立面贴图（一个单元 = 一片墙面，4 列 3 行窗） --- */
-function makeFacadeTexture(){
+/* --- 立面贴图：横向带窗 + 白色楼板带（参照图二/图三的校园建筑风格） --- */
+function makeFacadeTexture(p){
   const S = 256;
   const c = document.createElement('canvas'); c.width = c.height = S;
   const g = c.getContext('2d');
-  g.fillStyle = '#f4f1e8'; g.fillRect(0, 0, S, S);
-  g.fillStyle = 'rgba(198,193,180,.45)';
-  for (let i = 0; i < 4; i++) g.fillRect(i * 64, 0, 1.4, S);
-  for (let r = 0; r < 3; r++) {
-    for (let col = 0; col < 4; col++) {
-      const x = 12 + col * 62, y = 16 + r * 82, w = 40, h = 56;
-      g.fillStyle = '#cfd3cf'; g.fillRect(x - 3, y - 3, w + 6, h + 6);
-      const gr = g.createLinearGradient(x, y, x + w, y + h);
-      gr.addColorStop(0, '#5f8293');
-      gr.addColorStop(0.5, '#8aa9b5');
-      gr.addColorStop(1, '#4c6b7b');
-      g.fillStyle = gr; g.fillRect(x, y, w, h);
-      g.strokeStyle = 'rgba(230,235,235,.7)'; g.lineWidth = 1.6;
-      g.beginPath(); g.moveTo(x + w / 2, y); g.lineTo(x + w / 2, y + h); g.stroke();
-      g.beginPath(); g.moveTo(x, y + h * 0.55); g.lineTo(x + w, y + h * 0.55); g.stroke();
+  const rows = 2, rh = S / rows;
+  for (let r = 0; r < rows; r++){
+    const y0 = r * rh;
+    g.fillStyle = p.band; g.fillRect(0, y0, S, rh);
+    /* 窗带（横向长窗） */
+    const wy = y0 + rh * 0.22, wh = rh * 0.34;
+    for (let col = 0; col < 4; col++){
+      const x = col * 64;
+      const gr = g.createLinearGradient(0, wy, 0, wy + wh);
+      gr.addColorStop(0, p.glassA);
+      gr.addColorStop(0.55, p.glassB);
+      gr.addColorStop(1, p.glassA);
+      g.fillStyle = gr; g.fillRect(x + 6, wy, 52, wh);
+      g.fillStyle = p.mullion; g.fillRect(x + 31, wy, 1.8, wh);
     }
-    g.fillStyle = 'rgba(176,172,160,.55)'; g.fillRect(0, 82 + r * 82, S, 2.5);
+    /* 窗下墙（主墙面色） */
+    g.fillStyle = p.wall; g.fillRect(0, y0 + rh * 0.58, S, rh * 0.42);
+    /* 楼层分隔缝 */
+    g.fillStyle = p.line; g.fillRect(0, y0 + rh - 2, S, 2);
+    /* 竖向分缝 */
+    g.fillStyle = 'rgba(255,255,255,.20)';
+    for (let col = 0; col < 4; col++) g.fillRect(col * 64, y0 + rh * 0.60, 1.5, rh * 0.40);
   }
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -389,19 +394,50 @@ function makeFacadeTexture(){
   t.anisotropy = MAX_ANISO;
   return t;
 }
-const facadeTex = makeFacadeTexture();
+const PALETTES = {
+  warm:    { wall: '#d98a6e', band: '#faf6ec', glassA: '#3f5d70', glassB: '#7fa0b0', mullion: '#f2eee4', line: '#bf7a5e' },
+  pink:    { wall: '#e4a996', band: '#fbf7ef', glassA: '#3f5d70', glassB: '#7fa0b0', mullion: '#f5f0e7', line: '#cf9381' },
+  cool:    { wall: '#a8c8dc', band: '#f7f9fa', glassA: '#3a5a6e', glassB: '#7a9cae', mullion: '#f4f7f8', line: '#8fb2c6' },
+  mauve:   { wall: '#d6a1b2', band: '#fbf5f2', glassA: '#3d5a6a', glassB: '#7c99a6', mullion: '#f5eeeb', line: '#c08c9d' },
+  stone:   { wall: '#ece7da', band: '#fdfbf6', glassA: '#4a6d80', glassB: '#90b3c2', mullion: '#faf7ef', line: '#ded8ca' },
+  neutral: { wall: '#dbd5c7', band: '#f6f3ec', glassA: '#466273', glassB: '#86a2b0', mullion: '#f1eee6', line: '#c8c2b4' }
+};
+const facadeTexByKind = {};
+Object.keys(PALETTES).forEach(k => { facadeTexByKind[k] = makeFacadeTexture(PALETTES[k]); });
 
-function facadeMat(w, h){
-  const t = facadeTex.clone();
-  t.needsUpdate = true;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(Math.max(1, Math.round(w / 15)), Math.max(1, Math.round(h / 8)));
-  const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.86, metalness: 0.04 });
-  m.emissiveMap = t;
-  m.emissive = new THREE.Color(0xffd9a0);
-  m.emissiveIntensity = 0;
-  windowMats.push(m);
-  return m;
+const corniceMat  = new THREE.MeshStandardMaterial({ color: 0xf0ece1, roughness: 0.85 });
+const roofDeckMat = new THREE.MeshStandardMaterial({ color: 0xc7c2b5, roughness: 0.96 });
+const roofGreenMat= new THREE.MeshStandardMaterial({ color: 0x86a06e, roughness: 0.98 });
+
+/* 多边形工具：shape（y 取 -z，与既有坐标约定一致）/ 以中心缩放 / 主轴分析 */
+function polyShape(pts){
+  const sh = new THREE.Shape();
+  sh.moveTo(pts[0][0], -pts[0][1]);
+  for (let i = 1; i < pts.length; i++) sh.lineTo(pts[i][0], -pts[i][1]);
+  sh.closePath();
+  return sh;
+}
+function scalePoly(pts, cx, cz, s){
+  return pts.map(p => [cx + (p[0] - cx) * s, cz + (p[1] - cz) * s]);
+}
+function principalAxes(pts){
+  const n = pts.length;
+  let mx = 0, mz = 0;
+  pts.forEach(p => { mx += p[0]; mz += p[1]; });
+  mx /= n; mz /= n;
+  let sxx = 0, szz = 0, sxz = 0;
+  pts.forEach(p => { const dx = p[0] - mx, dz = p[1] - mz; sxx += dx * dx; szz += dz * dz; sxz += dx * dz; });
+  const a = 0.5 * Math.atan2(2 * sxz, sxx - szz);
+  const dx = Math.cos(a), dz = Math.sin(a);
+  let t0 = 1e9, t1 = -1e9, s0 = 1e9, s1 = -1e9;
+  pts.forEach(p => {
+    const px = p[0] - mx, pz = p[1] - mz;
+    const t = px * dx + pz * dz;
+    const s = -px * dz + pz * dx;
+    t0 = Math.min(t0, t); t1 = Math.max(t1, t);
+    s0 = Math.min(s0, s); s1 = Math.max(s1, s);
+  });
+  return { cx: mx, cz: mz, dx, dz, len: t1 - t0, wid: s1 - s0 };
 }
 
 /* --- 双坡屋顶（屋脊沿本地 x 轴） --- */
@@ -532,44 +568,52 @@ function bbox(pts){
 
 function classify(cx, cz, area){
   let h = clamp(area / 55, 6, 19);
-  let roof = 0xe6e2d6, name = '附属用房', type = 'teach', floors = Math.max(1, Math.round(h / 3.3)),
-      desc = '校园配套附属用房。', label = false;
+  let roof = 0xd3cfc2, name = '附属用房', type = 'teach', floors = Math.max(1, Math.round(h / 3.3)),
+      desc = '校园配套附属用房。', label = false, wall = 'neutral', style = 'flat';
   const dlib = Math.hypot(cx - LC.x, cz - LC.z);
   if (dlib < 46){
-    name = '图文信息中心'; type = 'cult'; h = 26; roof = 0x7fa06a; floors = 7; label = true;
+    name = '图文信息中心'; type = 'cult'; h = 26; roof = 0xe9e5da; floors = 7; label = true;
+    wall = 'stone'; style = 'flat';
     desc = '校园中心回字形图文信息中心，环抱露天庭院，屋面绿化，是学院图书情报与信息服务的核心。';
   } else if (cz < -66 && cx < 50){
-    name = '教学楼'; type = 'teach'; h = 15; roof = 0xdcdad0; label = true;
+    name = '教学楼'; type = 'teach'; h = 15; roof = 0x4f5761; floors = 5; label = true;
+    wall = 'warm'; style = 'gable';
     desc = '西北教学组团，公共基础课与专业教学楼群，围合出庭院绿地。';
   } else if (cz < -58 && cx > 40){
-    name = '学生公寓'; type = 'live'; h = 17; roof = 0xe4e1d7; label = true;
+    name = '学生公寓'; type = 'live'; h = 17; roof = 0x4b525b; floors = 6; label = true;
+    wall = 'pink'; style = 'gable';
     desc = '北区学生公寓，标准四人间，配独立卫浴、公共洗衣房与自习室。';
   } else if (cx < -88){
-    name = '综合楼'; type = 'admin'; h = 15; roof = 0xe6e2d6; label = true;
+    name = '综合楼'; type = 'admin'; h = 15; roof = 0xd6d2c5; floors = 5; label = true;
+    wall = 'warm'; style = 'flat';
     desc = '校园西侧综合楼群，集行政办公、公共教学与实训用房于一体。';
   } else if (cx > 78 && cz > -42 && cz < 58){
-    name = '学生食堂'; type = 'live'; h = 13; roof = 0xd8d3c4; label = true;
+    name = '学生食堂'; type = 'live'; h = 13; roof = 0xd9d5c8; floors = 3; label = true;
+    wall = 'mauve'; style = 'flat';
     desc = '学生食堂，可同时容纳两千余人就餐，设大众餐厅、风味档口与教工餐厅。';
   } else if (cx > 82 && cz > -118 && cz < -52){
-    name = '宿舍食楼'; type = 'live'; h = 11; roof = 0xe0ddd2;
+    name = '宿舍食楼'; type = 'live'; h = 11; roof = 0xd9d5c8;
+    wall = 'pink'; style = 'flat';
     desc = '宿舍配套餐饮与生活服务楼，邻近北区公寓。';
   } else if (cx > 30 && cx < 125 && cz > 42 && cz < 112){
-    name = '实训馆'; type = 'teach'; h = 12; roof = 0xe2ded1; label = true;
+    name = '实训馆'; type = 'teach'; h = 12; roof = 0x515962; floors = 4; label = true;
+    wall = 'cool'; style = 'gable';
     desc = '专业实训场馆，提供项目化教学与技能实训空间。';
   } else if (cz > 100 && cx < 55){
-    name = '停车场'; type = 'live'; h = 7; roof = 0xc9b8c4; label = true;
+    name = '停车场'; type = 'live'; h = 7; roof = 0xcbc7bd; floors = 2; label = true;
+    wall = 'neutral'; style = 'flat';
     desc = '校园停车场与生活配套设施。';
   }
   if (area < 550){ h = Math.min(h, 9); }
-  return { h, roof, name, type, floors, desc, label };
+  return { h, roof, name, type, floors, desc, label, wall, style };
 }
 
-function sideMaterial(perim, h){
-  const t = facadeTex.clone();
+function sideMaterial(perim, h, kind){
+  const t = (facadeTexByKind[kind] || facadeTexByKind.neutral).clone();
   t.needsUpdate = true;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(Math.max(2, Math.round(perim / 14)), Math.max(1, Math.round(h / 8)));
-  const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.86, metalness: 0.04 });
+  t.repeat.set(Math.max(2, Math.round(perim / 12)), Math.max(1, Math.round(h / 7)));
+  const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.84, metalness: 0.05 });
   m.emissiveMap = t;
   m.emissive = new THREE.Color(0xffd9a0);
   m.emissiveIntensity = 0;
@@ -581,13 +625,10 @@ function buildFootprint(b){
   const { cx, cz, pts } = b;
   const area = polyArea(pts);
   const info = classify(cx, cz, area);
-  const shape = new THREE.Shape();
-  shape.moveTo(pts[0][0], -pts[0][1]);
-  for (let i = 1; i < pts.length; i++) shape.lineTo(pts[i][0], -pts[i][1]);
-  shape.closePath();
   const perim = polyPerim(pts);
-  const sideMat = sideMaterial(perim, info.h);
-  const roofMat = new THREE.MeshStandardMaterial({ color: info.roof, roughness: 0.9 });
+  const shape = polyShape(pts);
+  const sideMat = sideMaterial(perim, info.h, info.wall);
+  const roofMat = new THREE.MeshStandardMaterial({ color: info.roof, roughness: 0.92 });
   const geo = new THREE.ExtrudeGeometry(shape, { depth: info.h, bevelEnabled: false, curveSegments: 1 });
   geo.rotateX(-Math.PI / 2);
   const mesh = new THREE.Mesh(geo, [roofMat, sideMat]);
@@ -597,6 +638,70 @@ function buildFootprint(b){
   mesh.userData.info = { name: info.name, type: info.type, floors: info.floors, desc: info.desc, area: Math.round(area) };
   pickables.push(mesh);
   site.add(mesh);
+
+  const bb = bbox(pts);
+  const longSide = Math.max(4, Math.max(bb.w, bb.d)), shortSide = Math.max(1, Math.min(bb.w, bb.d));
+  const aspect = longSide / shortSide;
+  const rectness = area / Math.max(1, bb.w * bb.d);
+
+  /* 台基：略外扩的深色勒脚，让建筑稳稳落地 */
+  const baseGeo = new THREE.ExtrudeGeometry(
+    polyShape(scalePoly(pts, cx, cz, 1 + 1.2 / longSide)),
+    { depth: 1.1, bevelEnabled: false, curveSegments: 1 });
+  baseGeo.rotateX(-Math.PI / 2);
+  const base = new THREE.Mesh(baseGeo, plinthMat);
+  base.position.y = 0.02;
+  base.castShadow = true; base.receiveShadow = true;
+  site.add(base);
+
+  if (info.style === 'gable' && aspect > 1.45 && rectness > 0.7){
+    /* 坡屋顶：沿建筑主轴铺双坡深色屋面（参照图二） */
+    const ax = principalAxes(pts);
+    const len = ax.len + 1.6, dep = ax.wid + 1.8;
+    const rh = clamp(dep * 0.22, 1.8, 3.6);
+    const roof = new THREE.Mesh(gableGeo(len, dep, rh), roofSlate);
+    roof.position.set(ax.cx, info.h + 0.05, ax.cz);
+    roof.rotation.y = Math.atan2(-ax.dz, ax.dx);
+    roof.castShadow = true; roof.receiveShadow = true;
+    site.add(roof);
+    /* 白色檐口 */
+    const eaveGeo = new THREE.ExtrudeGeometry(
+      polyShape(scalePoly(pts, cx, cz, 1 + 1.6 / longSide)),
+      { depth: 0.75, bevelEnabled: false, curveSegments: 1 });
+    eaveGeo.rotateX(-Math.PI / 2);
+    const eave = new THREE.Mesh(eaveGeo, corniceMat);
+    eave.position.y = info.h - 0.45;
+    eave.castShadow = true; eave.receiveShadow = true;
+    site.add(eave);
+  } else {
+    /* 平屋顶：外挑白色檐口 + 屋面板 + 屋顶设备房 */
+    const corGeo = new THREE.ExtrudeGeometry(
+      polyShape(scalePoly(pts, cx, cz, 1 + 1.9 / longSide)),
+      { depth: 0.9, bevelEnabled: false, curveSegments: 1 });
+    corGeo.rotateX(-Math.PI / 2);
+    const cor = new THREE.Mesh(corGeo, corniceMat);
+    cor.position.y = info.h - 0.5;
+    cor.castShadow = true; cor.receiveShadow = true;
+    site.add(cor);
+
+    const deckGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.16, bevelEnabled: false, curveSegments: 1 });
+    deckGeo.rotateX(-Math.PI / 2);
+    const deck = new THREE.Mesh(deckGeo, area > 2600 ? roofGreenMat : roofDeckMat);
+    deck.position.y = info.h + 0.4;
+    deck.receiveShadow = true;
+    site.add(deck);
+
+    if (area > 900){
+      const n = area > 2400 ? 2 : 1;
+      for (let i = 0; i < n; i++){
+        const ew = clamp(bb.w * 0.16, 3, 9), ed = clamp(bb.d * 0.16, 3, 9);
+        const eq = new THREE.Mesh(new THREE.BoxGeometry(ew, 2.0, ed), roofDeckMat);
+        eq.position.set(cx + (i ? bb.w * 0.17 : -bb.w * 0.1), info.h + 1.5, cz + (i ? -bb.d * 0.13 : bb.d * 0.08));
+        eq.castShadow = true; eq.receiveShadow = true;
+        site.add(eq);
+      }
+    }
+  }
   return info;
 }
 
@@ -619,8 +724,8 @@ function buildLibrary(lib){
   shape.holes.push(hole);
 
   const perim = polyPerim(pts);
-  const sideMat = sideMaterial(perim, h);
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0xf0ede4, roughness: 0.95 });
+  const sideMat = sideMaterial(perim, h, 'stone');
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0xeeeae0, roughness: 0.94 });
   const geo = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false, curveSegments: 1 });
   geo.rotateX(-Math.PI / 2);
   const mesh = new THREE.Mesh(geo, [roofMat, sideMat]);
@@ -634,13 +739,30 @@ function buildLibrary(lib){
   pickables.push(mesh);
   site.add(mesh);
 
-  /* 内院草地 + 中心绿岛 + 矮墙 */
+  /* 台基 + 外挑白色檐口（图书馆石材立面） */
+  const libLong = Math.max(bb.w, bb.d);
+  const libBase = new THREE.ExtrudeGeometry(
+    polyShape(scalePoly(pts, cx, cz, 1 + 1.4 / libLong)),
+    { depth: 1.4, bevelEnabled: false, curveSegments: 1 });
+  libBase.rotateX(-Math.PI / 2);
+  const libBaseMesh = new THREE.Mesh(libBase, plinthMat);
+  libBaseMesh.position.y = 0.02;
+  libBaseMesh.castShadow = true; libBaseMesh.receiveShadow = true;
+  site.add(libBaseMesh);
+  const libCor = new THREE.ExtrudeGeometry(
+    polyShape(scalePoly(pts, cx, cz, 1 + 2.2 / libLong)),
+    { depth: 1.1, bevelEnabled: false, curveSegments: 1 });
+  libCor.rotateX(-Math.PI / 2);
+  const libCorMesh = new THREE.Mesh(libCor, corniceMat);
+  libCorMesh.position.y = h - 0.6;
+  libCorMesh.castShadow = true; libCorMesh.receiveShadow = true;
+  site.add(libCorMesh);
   const court = new THREE.Mesh(new THREE.PlaneGeometry(hw * 2 - 2, hd * 2 - 2),
     new THREE.MeshStandardMaterial({ color: 0x87a96b, roughness: 1 }));
-  court.rotation.x = -Math.PI / 2; court.position.set(cx, 0.26, cz); court.receiveShadow = true; site.add(court);
-  const isle = new THREE.Mesh(new THREE.BoxGeometry(14, 0.5, 14),
+  court.rotation.x = -Math.PI / 2; court.position.set(cx, 0.95, cz); court.receiveShadow = true; site.add(court);
+  const isle = new THREE.Mesh(new THREE.BoxGeometry(14, 1.2, 14),
     new THREE.MeshStandardMaterial({ color: 0x6f9c5b, roughness: 1 }));
-  isle.position.set(cx, 0.5, cz); site.add(isle);
+  isle.position.set(cx, 1.0, cz); site.add(isle);
   [[cx, cz - hd, hw * 2, 0.4], [cx, cz + hd, hw * 2, 0.4],
    [cx - hw, cz, 0.4, hd * 2], [cx + hw, cz, 0.4, hd * 2]].forEach(([px, pz, pw, pd]) => {
     const p = new THREE.Mesh(new THREE.BoxGeometry(pw, 0.9, pd), trimMat);
@@ -1013,9 +1135,19 @@ function start(){
   animate();
   applyTheme(0);
   setTimeout(() => {
-    document.getElementById('loader').classList.add('hide');
+    const l = document.getElementById('loader');
+    if (l) l.classList.add('hide');
     flyTo(VIEWS.overview.pos, VIEWS.overview.target, 2200);
   }, 420);
+  const qv = new URLSearchParams(location.search).get('view');
+  if (qv === 'top') setTimeout(topView, 700);
+  else if (VIEWS[qv]) setTimeout(() => {
+    const v = VIEWS[qv];
+    flight = null;
+    camera.position.set(...v.pos);
+    controls.target.set(...v.target);
+    controls.update();
+  }, 700);
 }
 </script>
 </body>
