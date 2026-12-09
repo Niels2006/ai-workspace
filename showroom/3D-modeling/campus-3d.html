@@ -173,14 +173,27 @@
 </div>
 
 <script>
+  // 加载保护：首次访问需先下载三维引擎（约 1.2MB），慢网/慢设备可能超过 10 秒。
+  // 这里只给“仍在加载”的温和提示，绝不把慢加载误判成失败。
   setTimeout(function () {
     var l = document.getElementById('loader');
     if (l && !l.classList.contains('hide')) {
-      l.innerHTML = '<p style="letter-spacing:1px;line-height:2;text-align:center;font-size:13px">三维引擎加载失败<br>' +
-        '<span style="font-size:11px;opacity:.55;letter-spacing:1px">请确认网络可访问 CDN，并通过本地服务器打开本页面<br>' +
-        '（例：在本目录执行 python -m http.server 后访问 localhost:8000）</span></p>';
+      l.innerHTML = '<div class="ring"></div>' +
+        '<p style="letter-spacing:2px;line-height:2;text-align:center;font-size:13px">正在加载三维引擎…<br>' +
+        '<span style="font-size:11px;opacity:.55;letter-spacing:1px">首次访问需下载引擎文件，请稍候；若长时间无响应请刷新页面</span></p>';
     }
-  }, 9000);
+  }, 8000);
+  // 仅当脚本资源真正加载失败时才提示，并引导强制刷新
+  document.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'SCRIPT') {
+      var l = document.getElementById('loader');
+      if (l && !l.classList.contains('hide')) {
+        l.innerHTML = '<p style="letter-spacing:1px;line-height:2;text-align:center;font-size:13px">三维资源加载失败<br>' +
+          '<span style="font-size:11px;opacity:.55;letter-spacing:1px">请按 Ctrl+F5 强制刷新重试</span></p>';
+      }
+    }
+  }, true);
 </script>
 
 <script type="importmap">
