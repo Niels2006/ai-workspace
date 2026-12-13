@@ -941,6 +941,7 @@ const MAPS = [
    envTop:'#0b1026', envBottom:'#2a1b4e', decor:'city', night:true,
    elev:{amp:7, waves:2},
    feats:[{type:'bridge',u0:0.30,u1:0.42,h:10,cross:'river'},{type:'tunnel',u0:0.66,u1:0.72}],
+   traffic:9,
    desc:'午夜高架环线，霓虹穿城'},
   {id:'desert', name:'烈日沙海', en:'DUNE SEA', difficulty:1, width:19,
    shape:[[110,-210],[240,-120],[300,-20],[300,100],[180,180],[40,180],[40,120],[-60,120],[-60,180],[-190,180],[-300,90],[-300,-130],[-200,-210]],
@@ -1450,6 +1451,38 @@ function buildTrack(map){
     }
   }
 
+  /* 城市图：额外安排一段城市下穿通道（地下通道） */
+  const isCityMap = map.decor === 'downtown' || map.decor === 'city';
+  let urbanFeats = [];
+  if (map.elev){
+    const uc = pickFreeCenter(N, heights, map.feats || [], [], 0.075);
+    if (uc !== null) urbanFeats.push({type:'tunnel', u0: uc-0.035, u1: uc+0.035, urban:true});
+  }
+
+  /* 城市图的隧道必须真正钻到地下，而不是在地面上盖块顶板。
+     把隧道段（含下穿段）的路面高程压到地下，两端用坡道平滑进出，
+     并记录下沉区间，供地面挖洞、侧壁与顶板生成使用。 */
+  const sinkSpans = [];
+  if (map.elev && isCityMap){
+    const cityTunnels = (map.feats || []).filter(f => f.type === 'tunnel').concat(urbanFeats);
+    const depth = -7.6, ramp = 18;
+    cityTunnels.forEach(f => {
+      const a = Math.round(f.u0*N), b = Math.round(f.u1*N);
+      if (b - a < 6) return;
+      const hA = heights[mod(a - ramp, N)], hB = heights[mod(b + ramp, N)];
+      for (let i=-ramp;i<=0;i++){
+        const t = (i + ramp) / ramp;
+        heights[mod(a+i, N)] = hA*(1-t) + depth*t;
+      }
+      for (let i=a;i<=b;i++) heights[mod(i, N)] = depth;
+      for (let i=1;i<=ramp;i++){
+        const t = i / ramp;
+        heights[mod(b+i, N)] = depth*(1-t) + hB*t;
+      }
+      sinkSpans.push({a: mod(a-ramp, N), b: mod(b+ramp, N), depth});
+    });
+  }
+
   const L = map.lengthM;
   const ds = L / N;
   const halfW = map.width / 2;
@@ -1490,38 +1523,38 @@ function buildTrack(map){
   });
   group.add(new THREE.Mesh(ribbonGeometry(pts, normals, -0.16, 0.16, 0.035, heights), dashMat));
 
-  /* 高难度地图：额外安排一段城市下穿通道（地下通道） */
-  let urbanFeats = [];
-  if (map.elev){
-    const uc = pickFreeCenter(N, heights, map.feats || [], [], 0.075);
-    if (uc !== null) urbanFeats.push({type:'tunnel', u0: uc-0.035, u1: uc+0.035, urban:true});
-  }
-
-  /* 护栏 */
-  const railItems = [];
-  const step = 4;
-  /* 隧道/下穿段内不放护栏，避免护栏戳进隧道侧墙造成穿模 */
+  /* 赛道边界：
+     城市图用可穿透的「虚拟屏障」（半透明全息光墙）——只是约束比赛车辆，
+     城市里的非赛车（社会车辆）可以从屏障中自由穿过；
+     自然/异星主题保留真实固体护栏。 */
   const tunnelSpan = (map.feats || []).filter(f => f.type === 'tunnel').concat(urbanFeats);
+  /* 下沉段有坡道，护栏需提前收住，避免戳进洞口/斜坡 */
   const inTunnel = i => tunnelSpan.some(f =>
-    i >= Math.round(f.u0*N) - 3 && i <= Math.round(f.u1*N) + 3);
-  for (let i=0;i<N;i+=step){
-    if (inTunnel(i)) continue;
-    const p = pts[i], n = normals[i], t = tangents[i];
-    const ry = Math.atan2(t.x, t.z);
-    for (let s=-1;s<=1;s+=2){
-      railItems.push({
-        x: p.x + n.x*(halfW+1.35)*s,
-        z: p.z + n.z*(halfW+1.35)*s,
-        y: heights[i] + 0.33, ry, sx: 1, sy: 1, sz: ds*step*1.02
-      });
+    i >= Math.round(f.u0*N) - (isCityMap ? 20 : 3) && i <= Math.round(f.u1*N) + (isCityMap ? 20 : 3));
+  if (isCityMap){
+    buildCityBarrier(group, pts, normals, heights, halfW, ds, map, inTunnel);
+  } else {
+    const railItems = [];
+    const step = 4;
+    for (let i=0;i<N;i+=step){
+      if (inTunnel(i)) continue;
+      const p = pts[i], n = normals[i], t = tangents[i];
+      const ry = Math.atan2(t.x, t.z);
+      for (let s=-1;s<=1;s+=2){
+        railItems.push({
+          x: p.x + n.x*(halfW+1.35)*s,
+          z: p.z + n.z*(halfW+1.35)*s,
+          y: heights[i] + 0.33, ry, sx: 1, sy: 1, sz: ds*step*1.02
+        });
+      }
     }
+    const railGeo = new THREE.BoxGeometry(0.2, 0.62, 1);
+    const railMat = new THREE.MeshStandardMaterial({
+      color: 0xe8eef8, roughness: 0.42, metalness: 0.4,
+      emissive: new THREE.Color(map.accent), emissiveIntensity: 0.18
+    });
+    group.add(instanced(railGeo, railMat, railItems, false));
   }
-  const railGeo = new THREE.BoxGeometry(0.2, 0.62, 1);
-  const railMat = new THREE.MeshStandardMaterial({
-    color: 0xe8eef8, roughness: 0.42, metalness: 0.4,
-    emissive: new THREE.Color(map.accent), emissiveIntensity: 0.18
-  });
-  group.add(instanced(railGeo, railMat, railItems, false));
 
   /* 高难度地图的坡道路基、桥梁与隧道结构 */
   if (map.elev){
@@ -1588,7 +1621,7 @@ function buildTrack(map){
 
   return {
     map, N, L, ds, halfW, pts, tangents, normals, speedFactor,
-    heights, bridgeMask, urban: urbanFeats,
+    heights, bridgeMask, urban: urbanFeats, sinkSpans,
     group, miniCanvas, toMini, roadMat, maxRadius
   };
 }
@@ -1650,6 +1683,8 @@ function buildTrackStructures(map, group, T){
     const j = (i+1) % N;
     if (heights[i] < 0.35 && heights[j] < 0.35) continue;
     if (bridgeMask[i] > 0.35 || bridgeMask[j] > 0.35) continue;
+    /* 城市下沉隧道段不铺路基斜坡，否则土坡会灌进洞口 */
+    if ((map.decor === 'downtown' || map.decor === 'city') && (heights[i] < 0 || heights[j] < 0)) continue;
     const p = pts[i], q = pts[j], n = normals[i], n2 = normals[j];
     for (let s=-1;s<=1;s+=2){
       const ax = p.x + n.x*edgeL*s, az = p.z + n.z*edgeL*s, ay = heights[i];
@@ -1737,6 +1772,62 @@ function wallRibbon(pts, normals, lat, hts, baseY, h){
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv,2));
   g.setIndex(idx);
   return g;
+}
+
+/* 城市赛道边界：半透明全息「虚拟屏障」。
+   没有实体结构，只是约束比赛车辆的一道发光能量墙；
+   城市里的非赛车（社会车辆）可以从屏障中自由穿过。 */
+function buildCityBarrier(group, pts, normals, heights, halfW, ds, map, inTunnel){
+  const N = pts.length;
+  const L = N * ds;
+  const lat = halfW + 1.0;
+  const hi = 3.6;
+
+  /* 竖向渐变 + 横向扫描线 + 竖向格栅，形成全息能量墙质感 */
+  const canvas = makeCanvas(32, 128, (ctx, w, h) => {
+    const g = ctx.createLinearGradient(0, h, 0, 0);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.08, 'rgba(255,255,255,0.55)');
+    g.addColorStop(0.45, 'rgba(255,255,255,0.16)');
+    g.addColorStop(1, 'rgba(255,255,255,0.02)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    for (let y = 6; y < h; y += 12) ctx.fillRect(0, y, w, 1);
+    ctx.fillStyle = 'rgba(255,255,255,0.32)';
+    for (let x = 0; x < w; x += 8) ctx.fillRect(x, 0, 1, h);
+  });
+  const wallMat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color(map.accent), map: canvasTex(canvas, Math.max(30, L/10), 1),
+    transparent: true, opacity: 0.52, blending: THREE.AdditiveBlending,
+    depthWrite: false, side: THREE.DoubleSide
+  });
+  const capMat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color(map.accent2 || map.accent), transparent: true, opacity: 0.85,
+    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+  });
+
+  /* 按连续非隧道区间切段，逐段生成光墙与顶部亮边 */
+  const segList = [];
+  let s0 = -1;
+  for (let i = 0; i <= N; i++){
+    const skip = (i >= N) ? true : inTunnel(i % N);
+    if (!skip && s0 < 0) s0 = i;
+    if (skip && s0 >= 0){ segList.push([s0, i - 1]); s0 = -1; }
+  }
+  segList.forEach(seg => {
+    const [ia, ib] = seg;
+    if (ib - ia < 3) return;
+    const sp = [], sn = [], sh = [];
+    for (let i = ia; i <= ib; i++){
+      const k = mod(i, N);
+      sp.push(pts[k]); sn.push(normals[k]); sh.push(heights[k]);
+    }
+    for (let s = -1; s <= 1; s += 2){
+      group.add(new THREE.Mesh(wallRibbon(sp, sn, lat*s, sh, 0.02, hi), wallMat));
+      group.add(new THREE.Mesh(ribbonGeometry(sp, sn, lat*s - 0.1, lat*s + 0.1, hi, sh, false), capMat));
+    }
+  });
 }
 
 /* 隧道洞体：侧墙 + 顶板 + 内部灯带 + 进出口门框 */
@@ -1953,8 +2044,9 @@ function buildMountain(f, group, T, map){
   });
 }
 
-/* 地下通道：在路面之上铺混凝土顶板并封住两侧，赛车从顶板下方穿过。
-   城市图在顶板上盖街区楼房；其他高难度图在顶板上铺一条高架辅路。 */
+/* 地下通道：赛车从顶板下方穿过。
+   城市图的路面已真正下潜到地下，这里补上洞口挡土墙、顶板（即地面）与上方街区；
+   其他高难度图路面仍在地面，用覆土 + 岩石包住顶板。 */
 function buildUnderpass(f, group, T, map){
   const { pts, normals, tangents, heights, halfW } = T;
   const N = pts.length;
@@ -1962,6 +2054,9 @@ function buildUnderpass(f, group, T, map){
   const i0 = Math.round(f.u0*N), i1 = Math.round(f.u1*N);
   if (i1 - i0 < 6) return;
   const wrap = i => ((i % N) + N) % N;
+
+  if (isCity){ buildCityUnderpass(f, group, T, map); return; }
+
   const H = 6.4;
   const deckY = H + 0.5;             // 顶板相对路面的高度
   const roofHalf = halfW + 4.6;      // 顶板半宽
@@ -1972,88 +2067,54 @@ function buildUnderpass(f, group, T, map){
     sub.push(pts[k]); subN.push(normals[k]); subH.push(heights[k]);
   }
 
-  const stoneCol = isCity ? 0x6c737b : new THREE.Color(map.ground).multiplyScalar(0.9).getHex();
+  const stoneCol = new THREE.Color(map.ground).multiplyScalar(0.9).getHex();
   const concrete = new THREE.MeshStandardMaterial({
     color: stoneCol, roughness: 0.94, metalness: 0.05, side: THREE.DoubleSide
   });
-  const parapetMat = new THREE.MeshStandardMaterial({color: isCity ? 0x828a92 : stoneCol, roughness: 0.9, metalness: 0.06, side: THREE.DoubleSide});
-  const paveMat = new THREE.MeshStandardMaterial({color: isCity ? 0x9aa1a8 : stoneCol, roughness: 0.96, metalness: 0.02, side: THREE.DoubleSide});
+  const parapetMat = new THREE.MeshStandardMaterial({color: stoneCol, roughness: 0.9, metalness: 0.06, side: THREE.DoubleSide});
+  const paveMat = new THREE.MeshStandardMaterial({color: stoneCol, roughness: 0.96, metalness: 0.02, side: THREE.DoubleSide});
 
-  /* 顶板：把隧道埋入街区之下 */
+  /* 顶板 */
   const roof = new THREE.Mesh(ribbonGeometry(sub, subN, -roofHalf, roofHalf, deckY, subH, false), concrete);
   roof.receiveShadow = true;
   group.add(roof);
-  /* 顶板两侧女儿墙 */
   group.add(new THREE.Mesh(wallRibbon(sub, subN,  roofHalf, subH, deckY, 1.0), parapetMat));
   group.add(new THREE.Mesh(wallRibbon(sub, subN, -roofHalf, subH, deckY, 1.0), parapetMat));
-  /* 顶板人行道（比顶板略宽一点，形成路缘） */
   group.add(new THREE.Mesh(ribbonGeometry(sub, subN, -roofHalf-2.4, -roofHalf, deckY+0.03, subH, false), paveMat));
   group.add(new THREE.Mesh(ribbonGeometry(sub, subN,  roofHalf,  roofHalf+2.4, deckY+0.03, subH, false), paveMat));
 
-  /* 侧立面：把顶板下方的空隙封成实体墙，通道看起来是「埋进地下」而不是架在柱子上 */
+  /* 侧立面：封住顶板下方空隙，让通道看起来是「埋进地形」 */
   const facadeMat = new THREE.MeshStandardMaterial({color: 0x5d646c, roughness: 0.92, metalness: 0.06, side: THREE.DoubleSide});
   group.add(new THREE.Mesh(wallRibbon(sub, subN,  roofHalf, subH, 0, deckY), facadeMat));
   group.add(new THREE.Mesh(wallRibbon(sub, subN, -roofHalf, subH, 0, deckY), facadeMat));
-  /* 立面上的灯带与窗洞，弱化实心墙的压迫感 */
   const bandMat = new THREE.MeshBasicMaterial({color: new THREE.Color(map.accent), transparent: true, opacity: 0.55, side: THREE.DoubleSide});
   group.add(new THREE.Mesh(wallRibbon(sub, subN,  roofHalf+0.06, subH, deckY*0.52, 1.0), bandMat));
   group.add(new THREE.Mesh(wallRibbon(sub, subN, -roofHalf-0.06, subH, deckY*0.52, 1.0), bandMat));
 
-  if (isCity){
-    /* 顶板上的城市街区：两排楼房，让通道看起来真的在城市地下 */
-    const bldMat = new THREE.MeshStandardMaterial({
-      color: 0x7d8792, roughness: 0.68, metalness: 0.18,
-      emissive: new THREE.Color(map.accent), emissiveIntensity: 0.05
-    });
-    const neonMat = new THREE.MeshBasicMaterial({color: new THREE.Color(map.accent2 || map.accent)});
-    const boxGeo = new THREE.BoxGeometry(1,1,1);
-    for (let i=i0+6;i<=i1-6;i+=9){
-      const k = wrap(i), p = pts[k], n = normals[k], t = tangents[k];
-      for (let s=-1;s<=1;s+=2){
-        const off = roofHalf*0.60*s;
-        const h = 14 + ((i*29) % 26);
-        const w = 9.0, d = 11.0;
-        const b = new THREE.Mesh(boxGeo, bldMat);
-        b.position.set(p.x + n.x*off, heights[k] + deckY + 0.05 + h/2, p.z + n.z*off);
-        b.rotation.y = Math.atan2(t.x, t.z);
-        b.scale.set(w, h, d);
-        b.castShadow = true;
-        group.add(b);
-        /* 楼顶霓虹条 */
-        const strip = new THREE.Mesh(boxGeo, neonMat);
-        strip.position.set(p.x + n.x*off, heights[k] + deckY + h - 0.6, p.z + n.z*off);
-        strip.rotation.y = Math.atan2(t.x, t.z);
-        strip.scale.set(w*1.02, 0.5, d*1.02);
-        group.add(strip);
-      }
+  /* 非城市图：顶板覆土 + 点缀岩石，避免悬空感 */
+  const soilMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(map.ground).multiplyScalar(0.82).getHex(),
+    roughness: 1, metalness: 0, side: THREE.DoubleSide
+  });
+  group.add(new THREE.Mesh(ribbonGeometry(sub, subN, -roofHalf-1.5, roofHalf+1.5, deckY+0.12, subH, false), soilMat));
+  const rockMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(map.ground).multiplyScalar(0.55).getHex(), roughness: 1, metalness: 0
+  });
+  const rocks = [];
+  for (let i=i0+4;i<=i1-4;i+=7){
+    const kk2 = wrap(i), p = pts[kk2], n = normals[kk2];
+    for (let s=-1;s<=1;s+=2){
+      const off = (roofHalf*0.30 + ((i*13)%100)/100 * roofHalf*0.55) * s;
+      const h = 2 + ((i*7)%30)/10;
+      rocks.push({
+        x: p.x + n.x*off, y: heights[kk2] + deckY + 0.12 + h/2, z: p.z + n.z*off,
+        ry: ((i*5)%314)/100, sx: 2 + ((i*3)%30)/10, sy: h, sz: 2 + ((i*11)%30)/10
+      });
     }
-  } else {
-    /* 非城市图：顶板上覆「土层」+ 点缀岩石，让通道看起来像被地形掩埋的路堑，
-       而不是一条悬空无引道的高架辅路（原版形态在山野/冰原/月面里极其突兀） */
-    const soilMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(map.ground).multiplyScalar(0.82).getHex(),
-      roughness: 1, metalness: 0, side: THREE.DoubleSide
-    });
-    group.add(new THREE.Mesh(ribbonGeometry(sub, subN, -roofHalf-1.5, roofHalf+1.5, deckY+0.12, subH, false), soilMat));
-    const rockMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(map.ground).multiplyScalar(0.55).getHex(), roughness: 1, metalness: 0
-    });
-    const rocks = [];
-    for (let i=i0+4;i<=i1-4;i+=7){
-      const kk2 = wrap(i), p = pts[kk2], n = normals[kk2];
-      for (let s=-1;s<=1;s+=2){
-        const off = (roofHalf*0.30 + ((i*13)%100)/100 * roofHalf*0.55) * s;
-        const h = 2 + ((i*7)%30)/10;
-        rocks.push({
-          x: p.x + n.x*off, y: heights[kk2] + deckY + 0.12 + h/2, z: p.z + n.z*off,
-          ry: ((i*5)%314)/100, sx: 2 + ((i*3)%30)/10, sy: h, sz: 2 + ((i*11)%30)/10
-        });
-      }
-    }
-    if (rocks.length) group.add(instanced(new THREE.BoxGeometry(1,1,1), rockMat, rocks, true));
   }
+  if (rocks.length) group.add(instanced(new THREE.BoxGeometry(1,1,1), rockMat, rocks, true));
 
-  /* 两端门楼：混凝土门柱 + 门楣 + 主题色警示条，强调「进入地下」 */
+  /* 两端门楼 */
   [i0, i1].forEach(k0 => {
     const k = wrap(k0), p = pts[k], t = tangents[k];
     const g = new THREE.Group();
@@ -2077,6 +2138,104 @@ function buildUnderpass(f, group, T, map){
     g.add(sign);
     group.add(g);
   });
+}
+
+/* 城市下沉隧道的地面配套：挡土墙（围住下挖槽）+ 顶板（洞口处盖回地面高度）+ 上方街区。
+   路面高程已在 buildTrack 中压到地下，这里只负责把它「埋」进城市。 */
+function buildCityUnderpass(f, group, T, map){
+  const { pts, normals, tangents, heights, halfW } = T;
+  const N = pts.length;
+  const wrap = i => ((i % N) + N) % N;
+  const i0 = Math.round(f.u0*N), i1 = Math.round(f.u1*N);
+  if (i1 - i0 < 6) return;
+
+  const ext = 20;                    // 连进出口坡道一起围挡
+  const holeHalf = halfW + 5;
+  const groundY = 0.16;              // 顶板/地面高度
+  const floorY = -9.8;               // 挡土墙底
+
+  const all = [], allN = [];
+  for (let i=i0-ext;i<=i1+ext;i++){ const k = wrap(i); all.push(pts[k]); allN.push(normals[k]); }
+
+  /* 挡土墙：从地底立到地面，围住整个下挖槽（含坡道） */
+  const wallMat = new THREE.MeshStandardMaterial({color: 0x6a7179, roughness: 0.95, metalness: 0.05, side: THREE.DoubleSide});
+  [1, -1].forEach(s => {
+    group.add(new THREE.Mesh(wallRibbon(all, allN, holeHalf*s, null, floorY, groundY - floorY), wallMat));
+  });
+
+  /* 顶板：核心段盖回地面高度，隧道真正位于地下 */
+  const core = [], coreN = [];
+  for (let i=i0;i<=i1;i++){ const k = wrap(i); core.push(pts[k]); coreN.push(normals[k]); }
+  const capMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(map.ground).multiplyScalar(0.93).getHex(),
+    roughness: 1, metalness: 0, side: THREE.DoubleSide
+  });
+  const roof = new THREE.Mesh(ribbonGeometry(core, coreN, -holeHalf, holeHalf, groundY, null, false), capMat);
+  roof.receiveShadow = true;
+  group.add(roof);
+
+  /* 洞口边缘的矮路缘，交代地面与隧道的高差 */
+  const curbMat = new THREE.MeshStandardMaterial({color: 0x9aa1a8, roughness: 0.9, metalness: 0.05, side: THREE.DoubleSide});
+  [1, -1].forEach(s => {
+    group.add(new THREE.Mesh(wallRibbon(core, coreN, holeHalf*s, null, groundY, 0.85), curbMat));
+  });
+
+  /* 洞口两侧的主题色灯带（贴在矮路缘内壁） */
+  const glowMat = new THREE.MeshBasicMaterial({color: new THREE.Color(map.accent), transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide});
+  [1, -1].forEach(s => {
+    group.add(new THREE.Mesh(wallRibbon(core, coreN, (holeHalf-0.12)*s, null, groundY+0.1, 0.7), glowMat));
+  });
+
+  /* 地下段墙面灯带：地下没有天光，用两道发光条保证隧道内部可见 */
+  const innerMat = new THREE.MeshBasicMaterial({color: new THREE.Color(map.accent2 || map.accent), transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide});
+  [1, -1].forEach(s => {
+    group.add(new THREE.Mesh(wallRibbon(core, coreN, (holeHalf-0.3)*s, null, -5.4, 0.5), innerMat));
+    group.add(new THREE.Mesh(wallRibbon(core, coreN, (holeHalf-0.3)*s, null, -2.6, 0.35), innerMat));
+  });
+
+  /* 洞口顶部的主题色门梁，强调「钻入地下」的入口 */
+  [i0, i1].forEach(k0 => {
+    const k = wrap(k0), p = pts[k], t = tangents[k];
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(holeHalf*2 + 1.2, 0.42, 0.42), glowMat);
+    bar.position.set(p.x, groundY - 0.1, p.z);
+    bar.rotation.y = Math.atan2(t.x, t.z);
+    group.add(bar);
+  });
+
+  /* 少量补光：让地下段与洞口不至于全黑（数量克制，避免影响性能） */
+  [i0, Math.round((i0+i1)/2), i1].forEach(k0 => {
+    const k = wrap(k0);
+    const pl = new THREE.PointLight(new THREE.Color(map.accent).getHex(), 70, 70, 2);
+    pl.position.set(pts[k].x, heights[k] + 4.6, pts[k].z);
+    group.add(pl);
+  });
+
+  /* 顶板上方的城市街区：两排楼房压在隧道正上方 */
+  const bldMat = new THREE.MeshStandardMaterial({
+    color: 0x7d8792, roughness: 0.68, metalness: 0.18,
+    emissive: new THREE.Color(map.accent), emissiveIntensity: 0.05
+  });
+  const neonMat = new THREE.MeshBasicMaterial({color: new THREE.Color(map.accent2 || map.accent)});
+  const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+  for (let i=i0+7;i<=i1-7;i+=11){
+    const k = wrap(i), p = pts[k], n = normals[k], t = tangents[k];
+    for (let s=-1;s<=1;s+=2){
+      const off = holeHalf*0.62*s;
+      const h = 14 + ((i*29) % 26);
+      const w = 9.0, d = 11.0;
+      const b = new THREE.Mesh(boxGeo, bldMat);
+      b.position.set(p.x + n.x*off, groundY + h/2, p.z + n.z*off);
+      b.rotation.y = Math.atan2(t.x, t.z);
+      b.scale.set(w, h, d);
+      b.castShadow = true;
+      group.add(b);
+      const strip = new THREE.Mesh(boxGeo, neonMat);
+      strip.position.set(p.x + n.x*off, groundY + h - 0.6, p.z + n.z*off);
+      strip.rotation.y = Math.atan2(t.x, t.z);
+      strip.scale.set(w*1.02, 0.5, d*1.02);
+      group.add(strip);
+    }
+  }
 }
 
 /* 高架立交：在赛道上方横跨一条高架桥，赛车从桥下穿过；
@@ -2337,13 +2496,53 @@ function buildSky(map){
 }
 
 function buildGround(map, track){
-  const geo = new THREE.CircleGeometry(map.decor === 'coast' ? 340 : 2400, 64);
-  geo.rotateX(-Math.PI/2);
-  const tex = canvasTex(noiseCanvas, 90, 90);
-  const mat = new THREE.MeshStandardMaterial({map: tex, color: map.ground, roughness: 0.96, metalness: 0.02});
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.receiveShadow = true;
-  scene.add(mesh);
+  const R = map.decor === 'coast' ? 340 : 2400;
+  const sinks = (track && track.sinkSpans) || [];
+
+  if (sinks.length){
+    /* 城市地面按隧道下沉段挖空，让地下隧道真正露出洞口，
+       坡道段不再被地面圆盘切穿。 */
+    const shape = new THREE.Shape();
+    shape.absarc(0, 0, R, 0, Math.PI*2, false);
+    const holeHalf = track.halfW + 5;
+    sinks.forEach(sp => {
+      const n = mod(sp.b - sp.a, track.N) + 1;
+      const stepI = Math.max(1, Math.floor(n / 48));
+      const ring = [];
+      for (let i=0;i<=n;i+=stepI){
+        const k = mod(sp.a + i, track.N);
+        ring.push({x: track.pts[k].x, z: track.pts[k].z, nx: track.normals[k].x, nz: track.normals[k].z});
+      }
+      const path = new THREE.Path();
+      ring.forEach((r, idx) => {
+        const x = r.x + r.nx*holeHalf, z = r.z + r.nz*holeHalf;
+        if (idx === 0) path.moveTo(x, -z); else path.lineTo(x, -z);
+      });
+      for (let idx = ring.length - 1; idx >= 0; idx--){
+        const r = ring[idx];
+        path.lineTo(r.x - r.nx*holeHalf, -(r.z - r.nz*holeHalf));
+      }
+      path.closePath();
+      shape.holes.push(path);
+    });
+    const geo = new THREE.ShapeGeometry(shape, 64);
+    geo.rotateX(-Math.PI/2);
+    /* ShapeGeometry 的 uv 直接用世界坐标，按噪声周期换算 repeat */
+    const mat = new THREE.MeshStandardMaterial({
+      map: canvasTex(noiseCanvas, 1/53, 1/53), color: map.ground, roughness: 0.96, metalness: 0.02
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+  } else {
+    const geo = new THREE.CircleGeometry(R, 64);
+    geo.rotateX(-Math.PI/2);
+    const tex = canvasTex(noiseCanvas, 90, 90);
+    const mat = new THREE.MeshStandardMaterial({map: tex, color: map.ground, roughness: 0.96, metalness: 0.02});
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+  }
 
   if (map.decor === 'coast'){
     const seaGeo = new THREE.PlaneGeometry(5000,5000);
@@ -3364,6 +3563,8 @@ function buildTrafficMesh(kind){
 
 function createTraffic(count){
   const track = race.track;
+  const map = race.map;
+  const isCity = !!(map && (map.decor === 'downtown' || map.decor === 'city'));
   const total = clamp(count|0, 4, 16);
   for (let i=0;i<total;i++){
     const truck = Math.random() < 0.3;
@@ -3380,6 +3581,45 @@ function createTraffic(count){
     placeTraffic(t);
     race.traffic.push(t);
   }
+
+  /* 城市图：额外生成一批「横穿赛道」的社会车辆。
+     它们沿城市街道直线行驶，会直接从虚拟屏障中穿过——
+     非赛车不受赛道边界约束，只有比赛车辆被屏障拦下。 */
+  if (isCity){
+    const blocks = (map.feats || []).concat(track.urban || []);
+    const crossCount = clamp(Math.round(total*0.6), 2, 8);
+    for (let i=0;i<crossCount;i++){
+      let u = 0.5, k = 0, ok = false, guard = 0;
+      while (!ok && guard++ < 80){
+        u = 0.10 + Math.random()*0.80;
+        k = Math.round(u*track.N) % track.N;
+        /* 避开桥梁/隧道区，并尽量选接近地面的路段，避免车辆浮空 */
+        const hh = track.heights ? track.heights[k] : 0;
+        ok = hh < 1.6 && !blocks.some(f => u > f.u0 - 0.07 && u < f.u1 + 0.07);
+      }
+      const pt = track.pts[k], n = track.normals[k];
+      const dirSign = Math.random() < 0.5 ? 1 : -1;
+      const truck = Math.random() < 0.25;
+      const mesh = buildTrafficMesh(truck ? 'truck' : 'car');
+      scene.add(mesh);
+      const speed = truck ? 9 + Math.random()*3 : 12 + Math.random()*6;
+      const t = {
+        kind: truck ? 'truck' : 'car', mesh, cross: true,
+        cx: pt.x, cz: pt.z, nx: n.x*dirSign, nz: n.z*dirSign,
+        dist: -140 + Math.random()*60,
+        h: Math.min(1.2, track.heights ? track.heights[k] : 0),
+        speed, baseSpeed: speed, radius: truck ? 3.6 : 2.7, offset: 0
+      };
+      placeCrossTraffic(t);
+      race.traffic.push(t);
+    }
+  }
+}
+
+/* 横穿车辆：沿街道方向直线行驶，直接穿过赛道的虚拟屏障 */
+function placeCrossTraffic(t){
+  t.mesh.position.set(t.cx + t.nx*t.dist, (t.h || 0) + 0.05, t.cz + t.nz*t.dist);
+  t.mesh.rotation.set(0, Math.atan2(t.nx, t.nz), 0, 'YXZ');
 }
 
 function placeTraffic(t){
@@ -3618,7 +3858,7 @@ function stepAI(ai, dt){
   race.ais.forEach(o => { if (o !== ai) checkAhead(o.p, o.offset, o.speed); });
   const pl = race.player;
   if (pl) checkAhead(pl.p, pl.lat || 0, Math.abs(pl.vf || 0));
-  (race.traffic || []).forEach(t => checkAhead(t.p, t.offset, t.speed));
+  (race.traffic || []).forEach(t => { if (!t.cross) checkAhead(t.p, t.offset, t.speed); });
   cap = Math.max(cap, 5);
 
   ai.speed += (cap - ai.speed) * Math.min(1, dt*1.8);
@@ -3714,7 +3954,7 @@ function separateCars(){
         const R2 = t.radius + 1.7;
         if (d <= 0.001 || d >= R2) continue;
         const push = R2 - d;
-        const sign = (a.offset - t.offset) >= 0 ? 1 : -1;
+        const sign = (a.offset - (t.offset || 0)) >= 0 ? 1 : -1;
         a.offset = clamp(a.offset + sign*push*0.6, -maxOff, maxOff);
         /* 按双方在赛道上的先后关系纵向让开 */
         const ahead = mod(t.p - a.p, L);
@@ -3733,6 +3973,14 @@ function stepTraffic(dt){
   const track = race.track;
   if (!track || !race.traffic.length) return;
   race.traffic.forEach(t => {
+    if (t.cross){
+      /* 横穿车辆：沿街道直行，穿过赛道屏障后回到起点重新驶入 */
+      t.speed += (t.baseSpeed - t.speed) * Math.min(1, dt*0.8);
+      t.dist += t.speed * dt;
+      if (t.dist > 150) t.dist = -150;
+      placeCrossTraffic(t);
+      return;
+    }
     t.speed += (t.baseSpeed - t.speed) * Math.min(1, dt*0.8);
     t.p += t.speed * dt;
     placeTraffic(t);
