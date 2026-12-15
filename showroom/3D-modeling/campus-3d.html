@@ -229,7 +229,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.14;
+renderer.toneMappingExposure = 1.20;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 holder.appendChild(renderer.domElement);
@@ -406,7 +406,7 @@ const facadeTexByKind = {};
 Object.keys(PALETTES).forEach(k => { facadeTexByKind[k] = makeFacadeTexture(PALETTES[k]); });
 
 const corniceMat  = new THREE.MeshStandardMaterial({ color: 0xf0ece1, roughness: 0.85 });
-const roofDeckMat = new THREE.MeshStandardMaterial({ color: 0xc7c2b5, roughness: 0.96 });
+const roofDeckMat = new THREE.MeshStandardMaterial({ color: 0x6e7885, roughness: 0.94 });
 const roofGreenMat= new THREE.MeshStandardMaterial({ color: 0x86a06e, roughness: 0.98 });
 
 /* 多边形工具：shape（y 取 -z，与既有坐标约定一致）/ 以中心缩放 / 主轴分析 */
@@ -587,11 +587,11 @@ const BI = {
              desc:'北区学生公寓，标准四人间，配独立卫浴、公共洗衣房与自习室。' },
   teach:   { name:'教学楼',   type:'teach', h:19.0, roof:0x4f5761, wall:'warm',  style:'gable',
              desc:'教学组团，公共基础课与专业课教室，围合出庭院绿地。' },
-  admin:   { name:'综合楼',   type:'admin', h:19.0, roof:0xd6d2c5, wall:'stone', style:'flat',
+  admin:   { name:'综合楼',   type:'admin', h:19.0, roof:0x6e7885, wall:'stone', style:'flat',
              desc:'校园西侧综合楼群，集行政办公、公共教学与实训用房于一体。' },
-  canteen: { name:'学生食堂', type:'live',  h:11.5, roof:0xd9d5c8, wall:'mauve', style:'flat',
+  canteen: { name:'学生食堂', type:'live',  h:11.5, roof:0x6e7885, wall:'mauve', style:'flat',
              desc:'学生食堂，可同时容纳两千余人就餐，设大众餐厅、风味档口与教工餐厅。' },
-  mall:    { name:'商业综合体', type:'live', h:10.5, roof:0xd9d5c8, wall:'cool', style:'flat',
+  mall:    { name:'商业综合体', type:'live', h:10.5, roof:0x6e7885, wall:'cool', style:'flat',
              desc:'商业综合体，超市、文具、快递与生活服务，服务北部生活区。' },
   lab:     { name:'实训馆',   type:'teach', h:14.5, roof:0x515962, wall:'cool',  style:'gable',
              desc:'专业实训场馆，提供项目化教学与技能实训空间。' }
@@ -714,7 +714,7 @@ function buildLibrary(lib){
 
   const perim = polyPerim(pts);
   const sideMat = sideMaterial(perim, h, 'stone');
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0xeeeae0, roughness: 0.94 });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x6e7885, roughness: 0.94 });
   const geo = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false, curveSegments: 1 });
   geo.rotateX(-Math.PI / 2);
   const mesh = new THREE.Mesh(geo, [roofMat, sideMat]);
@@ -742,11 +742,11 @@ function buildLibrary(lib){
   const libCor = new THREE.ExtrudeGeometry(corShape,
     { depth: 1.1, bevelEnabled: false, curveSegments: 1 });
   libCor.rotateX(-Math.PI / 2);
-  const libCorMesh = new THREE.Mesh(libCor, corniceMat);
+  const libCorMesh = new THREE.Mesh(libCor, new THREE.MeshStandardMaterial({ color: 0x6e7885, roughness: 0.92 }));
   libCorMesh.position.y = h - 0.6;
   libCorMesh.castShadow = true; libCorMesh.receiveShadow = true;
   site.add(libCorMesh);
-  const court = new THREE.Mesh(new THREE.PlaneGeometry(hw * 2 - 2, hd * 2 - 2),
+  const court = new THREE.Mesh(new THREE.PlaneGeometry(hw * 2 + 0.4, hd * 2 + 0.4),
     new THREE.MeshStandardMaterial({ color: 0x87a96b, roughness: 1 }));
   court.rotation.x = -Math.PI / 2; court.position.set(cx, 1.55, cz); court.receiveShadow = true; site.add(court);
   const isle = new THREE.Mesh(new THREE.BoxGeometry(9, 1.2, 9),
@@ -759,7 +759,7 @@ function buildLibrary(lib){
   });
   /* 西北角机房 */
   const ph = new THREE.Mesh(new THREE.BoxGeometry(12, 5, 12),
-    new THREE.MeshStandardMaterial({ color: 0xf0ede4, roughness: 0.8 }));
+    new THREE.MeshStandardMaterial({ color: 0x7b8590, roughness: 0.8 }));
   ph.position.set(cx - bb.w / 2 + 14, h + 2.5, cz - bb.d / 2 + 14); ph.castShadow = true; site.add(ph);
 
   /* 跨水石桥：西、南 */
@@ -776,6 +776,98 @@ const lib = BUILDINGS.reduce((best, b) =>
   Math.hypot(b.cx - LC.x, b.cz - LC.z) < Math.hypot(best.cx - LC.x, best.cz - LC.z) ? b : best);
 buildLibrary(lib);
 BUILDINGS.forEach(b => { if (b !== lib) buildFootprint(b); });
+
+/* ============ 校园配套设施（按总平面图补齐：球场 / 停车场 / 南门桥） ============ */
+const flatMat = (c, r) => new THREE.MeshStandardMaterial({ color: c, roughness: r === undefined ? 0.95 : r });
+
+/* 1) 球场组团：图书馆西北侧的 4 片彩色网球场 */
+function buildCourts(){
+  const g = new THREE.Group();
+  g.position.set(-29.6, 0, -91);
+  g.rotation.y = 0.08;
+  const apron = new THREE.Mesh(new THREE.BoxGeometry(33, 0.26, 50), flatMat(0xa85a3c));
+  apron.position.y = 0.14; apron.receiveShadow = true; g.add(apron);
+  const line = flatMat(0xf1f3f0);
+  const addLine = (parent, w, d, x, z) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, d), line);
+    m.position.set(x, 0.34, z); parent.add(m);
+  };
+  for (let i = 0; i < 2; i++){
+    for (let j = 0; j < 2; j++){
+      const cx = i ? 8.1 : -8.1, cz = j ? 11.2 : -11.2, W = 12.8, D = 19.4;
+      const court = new THREE.Mesh(new THREE.BoxGeometry(W, 0.12, D), flatMat(0x3c7c96, 0.9));
+      court.position.set(cx, 0.28, cz); court.receiveShadow = true; g.add(court);
+      addLine(g, W, 0.3, cx, cz - D / 2); addLine(g, W, 0.3, cx, cz + D / 2);
+      addLine(g, 0.3, D, cx - W / 2, cz); addLine(g, 0.3, D, cx + W / 2, cz);
+      addLine(g, 0.3, D, cx, cz); addLine(g, W, 0.3, cx, cz - D * 0.22);
+      addLine(g, W, 0.3, cx, cz + D * 0.22);
+    }
+  }
+  /* 场地围网 */
+  const fenceMat = new THREE.MeshStandardMaterial({ color: 0x54606a, roughness: 0.7, metalness: 0.25,
+    transparent: true, opacity: 0.28, side: THREE.DoubleSide });
+  [[33, 0.12, 0, -25], [33, 0.12, 0, 25], [0.12, 50, -16.5, 0], [0.12, 50, 16.5, 0]].forEach(([fw, fd, fx, fz]) => {
+    const f = new THREE.Mesh(new THREE.BoxGeometry(fw, 3.4, fd), fenceMat);
+    f.position.set(fx, 1.9, fz); g.add(f);
+  });
+  site.add(g);
+}
+
+/* 2) 停车场：图书馆南侧斜列式停车区 + 车辆 */
+function buildParking(){
+  const g = new THREE.Group();
+  g.position.set(-13.6, 0, 41.5);
+  g.rotation.y = 0.42;
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(44, 0.2, 38), flatMat(0x8d9195));
+  slab.position.y = 0.12; slab.receiveShadow = true; g.add(slab);
+  const line = flatMat(0xeceee9);
+  const carCols = [0xdfe3e6, 0x2f3c4a, 0xb6483d, 0x4a6f8f, 0xe8e4d8, 0x6b7a5e, 0x9aa4ad];
+  for (let r = 0; r < 3; r++){
+    for (let i = 0; i < 7; i++){
+      const px = -18 + i * 5.6, pz = -12.5 + r * 12.5;
+      const st = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.05, 5.2), line);
+      st.position.set(px, 0.24, pz); g.add(st);
+      if ((i * 3 + r) % 4 !== 2){
+        const car = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.05, 4.5), flatMat(carCols[(i + r) % carCols.length], 0.5));
+        body.position.y = 0.78; body.castShadow = true; car.add(body);
+        const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.7, 2.3), flatMat(0x2b3238, 0.25));
+        cabin.position.set(0, 1.55, -0.15); cabin.castShadow = true; car.add(cabin);
+        car.position.set(px + 2.8, 0.2, pz); g.add(car);
+      }
+    }
+  }
+  site.add(g);
+}
+
+/* 3) 南门：跨河桥 + 门岗 */
+function buildGate(){
+  const g = new THREE.Group();
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(15, 0.9, 21), flatMat(0xddd8cb, 0.85));
+  deck.position.set(8, 1.0, 119.5); deck.castShadow = true; deck.receiveShadow = true; g.add(deck);
+  const rail = flatMat(0xece7da, 0.7);
+  [-7.2, 7.2].forEach(dx => {
+    const r = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.0, 21), rail);
+    r.position.set(8 + dx, 1.95, 119.5); r.castShadow = true; g.add(r);
+  });
+  /* 门岗 */
+  const pierMat = flatMat(0xd9d4c6, 0.85);
+  [-6.4, 6.4].forEach(dx => {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(2.2, 5.6, 2.2), pierMat);
+    p.position.set(8 + dx, 2.8, 105.5); p.castShadow = true; g.add(p);
+  });
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(17.5, 1.0, 1.6), flatMat(0x6e7885, 0.85));
+  beam.position.set(8, 6.1, 105.5); beam.castShadow = true; g.add(beam);
+  /* 门卫房 */
+  const guard = new THREE.Mesh(new THREE.BoxGeometry(5.2, 3.2, 4.2), flatMat(0xf0ece2, 0.9));
+  guard.position.set(-1.5, 1.6, 108.5); guard.castShadow = true; g.add(guard);
+  const guardRoof = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.4, 5.0), flatMat(0x6e7885, 0.9));
+  guardRoof.position.set(-1.5, 3.4, 108.5); g.add(guardRoof);
+  site.add(g);
+}
+buildCourts();
+buildParking();
+buildGate();
 
 /* 主要设施标注（坐标由参考图蓝色文字胶囊真实 bbox 换算，与俯视图零偏差对齐） */
 [
@@ -827,7 +919,7 @@ function buildTrees(){
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(),
         pos = new THREE.Vector3(), col = new THREE.Color();
   TREES.forEach(([x, z], i) => {
-    const ht = rnd(7.2, 11.0), r = rnd(3.0, 4.7);
+    const ht = rnd(6.6, 9.6), r = rnd(2.4, 3.7);
     pos.set(x, 2.3, z); sc.set(1, ht / 4.6, 1); m.compose(pos, q, sc); trunkIM.setMatrixAt(i, m);
     const rot = rand() * Math.PI;
     q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot);
@@ -1050,7 +1142,7 @@ function applyTheme(t){
   skyUniforms.bottomColor.value.copy(daySkyBottom).lerp(nightSkyBottom, t);
   skyUniforms.sunColor.value.setRGB(1, lerp(0.95, 0.6, t), lerp(0.8, 0.4, t));
 
-  sun.intensity = lerp(2.6, 0.12, t);
+  sun.intensity = lerp(3.0, 0.12, t);
   sun.color.setRGB(1, lerp(0.95, 0.72, t), lerp(0.86, 0.55, t));
   hemi.intensity = lerp(0.56, 0.12, t);
   ambient.intensity = lerp(0.2, 0.1, t);
