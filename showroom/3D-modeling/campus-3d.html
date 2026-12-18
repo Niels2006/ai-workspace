@@ -406,6 +406,7 @@ const facadeTexByKind = {};
 Object.keys(PALETTES).forEach(k => { facadeTexByKind[k] = makeFacadeTexture(PALETTES[k]); });
 
 const corniceMat  = new THREE.MeshStandardMaterial({ color: 0xf0ece1, roughness: 0.85 });
+const glassDark   = new THREE.MeshStandardMaterial({ color: 0x2f4652, roughness: 0.35, metalness: 0.35 });
 const roofDeckMat = new THREE.MeshStandardMaterial({ color: 0x6e7885, roughness: 0.94 });
 const roofGreenMat= new THREE.MeshStandardMaterial({ color: 0x86a06e, roughness: 0.98 });
 
@@ -608,7 +609,9 @@ function sideMaterial(perim, h, kind){
   const t = (facadeTexByKind[kind] || facadeTexByKind.neutral).clone();
   t.needsUpdate = true;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(Math.max(2, Math.round(perim / 12)), Math.max(1, Math.round(h / 7)));
+  /* ExtrudeGeometry 的侧面 UV 以“世界单位(米)”计，因此 repeat 取 1/12 与 1/7，
+     即每 12m 一个开间、每 7m（两层）一层窗带 */
+  t.repeat.set(1 / 12, 1 / 7);
   const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.84, metalness: 0.05 });
   m.emissiveMap = t;
   m.emissive = new THREE.Color(0xffd9a0);
@@ -651,6 +654,23 @@ function buildFootprint(b){
   base.position.y = 0.02;
   base.castShadow = true; base.receiveShadow = true;
   site.add(base);
+
+  /* 入口门厅：沿主立面布置两处（玻璃门 + 白色雨篷），补上建筑的“出入口” */
+  if (!holes && ax.len > 16){
+    const nx = -ax.dz, nz = ax.dx;
+    const rotY = Math.atan2(-ax.dz, ax.dx);
+    [-0.28, 0.28].forEach(f => {
+      const t = ax.len * f;
+      const ex = ax.cx + ax.dx * t + nx * (ax.wid / 2);
+      const ez = ax.cz + ax.dz * t + nz * (ax.wid / 2);
+      const door = new THREE.Mesh(new THREE.BoxGeometry(7.2, 3.6, 0.5), glassDark);
+      door.position.set(ex + nx * 0.12, 1.86, ez + nz * 0.12);
+      door.rotation.y = rotY; site.add(door);
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(9.0, 0.28, 2.2), corniceMat);
+      canopy.position.set(ex + nx * 1.15, 3.95, ez + nz * 1.15);
+      canopy.rotation.y = rotY; canopy.castShadow = true; site.add(canopy);
+    });
+  }
 
   if (info.style === 'gable' && !holes && aspect > 1.45 && ax.wid < 26 && (pts.length === 4 || rectness > 0.7)){
     /* 坡屋顶：沿建筑主轴铺双坡深色屋面（参照图二） */
