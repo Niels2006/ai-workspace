@@ -1807,22 +1807,30 @@ function buildCityBarrier(group, pts, normals, heights, halfW, ds, map, inTunnel
     blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
   });
 
-  /* 按连续非隧道区间切段，逐段生成光墙与顶部亮边 */
+  /* 只在少数「路口」路段设置屏障，而不是把整条赛道两侧都包住：
+     沿赛道均匀挑若干处，各挂一小段屏障（约 60m），
+     用来挡住路口缺口，其余路段完全开放。 */
   const segList = [];
-  let s0 = -1;
-  for (let i = 0; i <= N; i++){
-    const skip = (i >= N) ? true : inTunnel(i % N);
-    if (!skip && s0 < 0) s0 = i;
-    if (skip && s0 >= 0){ segList.push([s0, i - 1]); s0 = -1; }
+  const half = Math.max(6, Math.round(N / 80));
+  const segCount = 6;
+  for (let i=0;i<segCount;i++){
+    let c = Math.round(N * (i + 0.5) / segCount);
+    /* 若落在隧道/下穿段，整体顺移，避免屏障埋进地下 */
+    let tries = 0;
+    while (inTunnel(mod(c, N)) && tries++ < 60) c += half;
+    segList.push([c - half, c + half]);
   }
+
   segList.forEach(seg => {
     const [ia, ib] = seg;
     if (ib - ia < 3) return;
     const sp = [], sn = [], sh = [];
     for (let i = ia; i <= ib; i++){
       const k = mod(i, N);
+      if (inTunnel(k)) continue;
       sp.push(pts[k]); sn.push(normals[k]); sh.push(heights[k]);
     }
+    if (sp.length < 3) return;
     for (let s = -1; s <= 1; s += 2){
       group.add(new THREE.Mesh(wallRibbon(sp, sn, lat*s, sh, 0.02, hi), wallMat));
       group.add(new THREE.Mesh(ribbonGeometry(sp, sn, lat*s - 0.1, lat*s + 0.1, hi, sh, false), capMat));
@@ -2143,7 +2151,7 @@ function buildUnderpass(f, group, T, map){
 /* 城市下沉隧道的地面配套：挡土墙（围住下挖槽）+ 顶板（洞口处盖回地面高度）+ 上方街区。
    路面高程已在 buildTrack 中压到地下，这里只负责把它「埋」进城市。 */
 function buildCityUnderpass(f, group, T, map){
-  const { pts, normals, tangents, heights, halfW } = T;
+  const { pts, normals, tangents, heights, halfW, ds: dsStep } = T;
   const N = pts.length;
   const wrap = i => ((i % N) + N) % N;
   const i0 = Math.round(f.u0*N), i1 = Math.round(f.u1*N);
@@ -2202,13 +2210,21 @@ function buildCityUnderpass(f, group, T, map){
     group.add(bar);
   });
 
-  /* 少量补光：让地下段与洞口不至于全黑（数量克制，避免影响性能） */
-  [i0, Math.round((i0+i1)/2), i1].forEach(k0 => {
-    const k = wrap(k0);
-    const pl = new THREE.PointLight(new THREE.Color(map.accent).getHex(), 70, 70, 2);
-    pl.position.set(pts[k].x, heights[k] + 4.6, pts[k].z);
+  /* 隧道顶灯：沿隧道每约 26m 一盏，保证赛车与路面在地下始终可见 */
+  const lampStep = Math.max(4, Math.round(26 / dsStep));
+  const fixtureMat = new THREE.MeshBasicMaterial({color: new THREE.Color(map.accent2 || map.accent)});
+  const fixtureGeo = new THREE.BoxGeometry(2.2, 0.16, 1.1);
+  for (let i=i0; i<=i1; i+=lampStep){
+    const k = wrap(i);
+    const pl = new THREE.PointLight(new THREE.Color(map.accent).getHex(), 60, 48, 2);
+    pl.position.set(pts[k].x, heights[k] + 4.4, pts[k].z);
     group.add(pl);
-  });
+    /* 顶板下的发光灯板，从洞口外也能看出隧道里有光 */
+    const fixture = new THREE.Mesh(fixtureGeo, fixtureMat);
+    fixture.position.set(pts[k].x, heights[k] + 6.0, pts[k].z);
+    fixture.rotation.y = Math.atan2(tangents[k].x, tangents[k].z);
+    group.add(fixture);
+  }
 
   /* 顶板上方的城市街区：两排楼房压在隧道正上方 */
   const bldMat = new THREE.MeshStandardMaterial({
@@ -3405,6 +3421,10 @@ function createPlayerState(def, gridP, lateral){
   st.lastS = s;
   st.mesh.position.copy(st.pos);
   st.mesh.rotation.y = st.h;
+  /* 车灯：黑暗的隧道与夜城里照亮车身和前方路面，保证玩家始终看得见自己和路线 */
+  const lamp = new THREE.PointLight(0xfff0d0, 42, 46, 2);
+  lamp.position.set(0, 2.6, 1.6);
+  st.mesh.add(lamp);
   scene.add(st.mesh);
   return st;
 }
@@ -4042,7 +4062,9 @@ function updateRaceCamera(dt){
     look.y += 1.2;
   }
 
-  desired.y = Math.max(desired.y, 1.0);
+  /* 相机高度下限跟随路面：普通地图防止镜头钻地，
+     下潜式隧道里则允许镜头一起进入地下，否则会被顶板挡住看不见赛车 */
+  desired.y = Math.max(desired.y, p.pos.y + 1.0);
   const k = 1 - Math.exp(-(race.camMode === 1 ? 26 : 7) * dt);
   if (!camInit){
     camPos.copy(desired);
