@@ -1524,36 +1524,61 @@ function buildTrack(map){
   group.add(new THREE.Mesh(ribbonGeometry(pts, normals, -0.16, 0.16, 0.035, heights), dashMat));
 
   /* 赛道边界：
-     城市图用可穿透的「虚拟屏障」（半透明全息光墙）——只是约束比赛车辆，
-     城市里的非赛车（社会车辆）可以从屏障中自由穿过；
-     自然/异星主题保留真实固体护栏。 */
+     城市图只在「社会车辆左右横穿的十字路口」处放可穿透的虚拟屏障，
+     其余路段仍然是现实中的实体护栏；自然/异星主题全部用实体护栏。 */
   const tunnelSpan = (map.feats || []).filter(f => f.type === 'tunnel').concat(urbanFeats);
   /* 下沉段有坡道，护栏需提前收住，避免戳进洞口/斜坡 */
   const inTunnel = i => tunnelSpan.some(f =>
     i >= Math.round(f.u0*N) - (isCityMap ? 20 : 3) && i <= Math.round(f.u1*N) + (isCityMap ? 20 : 3));
+
+  /* 城市图的十字路口：社会车辆会从左右横穿过来的位置 */
+  const crossSpots = [];
   if (isCityMap){
-    buildCityBarrier(group, pts, normals, heights, halfW, ds, map, inTunnel);
-  } else {
-    const railItems = [];
-    const step = 4;
-    for (let i=0;i<N;i+=step){
-      if (inTunnel(i)) continue;
-      const p = pts[i], n = normals[i], t = tangents[i];
-      const ry = Math.atan2(t.x, t.z);
-      for (let s=-1;s<=1;s+=2){
-        railItems.push({
-          x: p.x + n.x*(halfW+1.35)*s,
-          z: p.z + n.z*(halfW+1.35)*s,
-          y: heights[i] + 0.33, ry, sx: 1, sy: 1, sz: ds*step*1.02
-        });
-      }
+    const blocks = (map.feats || []).concat(urbanFeats);
+    const want = 6;
+    for (let i=0;i<want;i++){
+      const u = (i + 0.5) / want;
+      const k0 = Math.round(u*N) % N;
+      /* 只排除下沉隧道内部；路面起伏处同样可以有路口 */
+      if (heights[k0] < -2.0) continue;
+      if (blocks.some(f => u > f.u0 - 0.05 && u < f.u1 + 0.05)) continue;
+      crossSpots.push(k0);
     }
+  }
+  const crossHalf = Math.max(5, Math.round(N / 75));
+  const nearCross = i => crossSpots.some(k0 => {
+    const d = Math.abs((((i - k0) % N) + N*1.5) % N - N/2);
+    return d <= crossHalf;
+  });
+
+  /* 实体护栏（路口段留空，交给虚拟屏障） */
+  const railItems = [];
+  const step = 4;
+  for (let i=0;i<N;i+=step){
+    if (inTunnel(i)) continue;
+    if (nearCross(i)) continue;
+    const p = pts[i], n = normals[i], t = tangents[i];
+    const ry = Math.atan2(t.x, t.z);
+    for (let s=-1;s<=1;s+=2){
+      railItems.push({
+        x: p.x + n.x*(halfW+1.35)*s,
+        z: p.z + n.z*(halfW+1.35)*s,
+        y: heights[i] + 0.33, ry, sx: 1, sy: 1, sz: ds*step*1.02
+      });
+    }
+  }
+  if (railItems.length){
     const railGeo = new THREE.BoxGeometry(0.2, 0.62, 1);
     const railMat = new THREE.MeshStandardMaterial({
       color: 0xe8eef8, roughness: 0.42, metalness: 0.4,
       emissive: new THREE.Color(map.accent), emissiveIntensity: 0.18
     });
     group.add(instanced(railGeo, railMat, railItems, false));
+  }
+
+  /* 十字路口：左右各一道虚拟屏障，拦住赛车但不挡横穿的社会车辆 */
+  if (crossSpots.length){
+    buildCityBarrier(group, pts, normals, heights, halfW, ds, map, crossSpots, crossHalf);
   }
 
   /* 高难度地图的坡道路基、桥梁与隧道结构 */
@@ -1621,7 +1646,7 @@ function buildTrack(map){
 
   return {
     map, N, L, ds, halfW, pts, tangents, normals, speedFactor,
-    heights, bridgeMask, urban: urbanFeats, sinkSpans,
+    heights, bridgeMask, urban: urbanFeats, sinkSpans, crossSpots,
     group, miniCanvas, toMini, roadMat, maxRadius
   };
 }
@@ -1777,7 +1802,7 @@ function wallRibbon(pts, normals, lat, hts, baseY, h){
 /* 城市赛道边界：半透明全息「虚拟屏障」。
    没有实体结构，只是约束比赛车辆的一道发光能量墙；
    城市里的非赛车（社会车辆）可以从屏障中自由穿过。 */
-function buildCityBarrier(group, pts, normals, heights, halfW, ds, map, inTunnel){
+function buildCityBarrier(group, pts, normals, heights, halfW, ds, map, crossSpots, crossHalf){
   const N = pts.length;
   const L = N * ds;
   const lat = halfW + 1.0;
@@ -1807,27 +1832,11 @@ function buildCityBarrier(group, pts, normals, heights, halfW, ds, map, inTunnel
     blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
   });
 
-  /* 只在少数「路口」路段设置屏障，而不是把整条赛道两侧都包住：
-     沿赛道均匀挑若干处，各挂一小段屏障（约 60m），
-     用来挡住路口缺口，其余路段完全开放。 */
-  const segList = [];
-  const half = Math.max(6, Math.round(N / 80));
-  const segCount = 6;
-  for (let i=0;i<segCount;i++){
-    let c = Math.round(N * (i + 0.5) / segCount);
-    /* 若落在隧道/下穿段，整体顺移，避免屏障埋进地下 */
-    let tries = 0;
-    while (inTunnel(mod(c, N)) && tries++ < 60) c += half;
-    segList.push([c - half, c + half]);
-  }
-
-  segList.forEach(seg => {
-    const [ia, ib] = seg;
-    if (ib - ia < 3) return;
+  /* 只在十字路口处生成屏障：每个路口左右两侧各一小段 */
+  crossSpots.forEach(k0 => {
     const sp = [], sn = [], sh = [];
-    for (let i = ia; i <= ib; i++){
+    for (let i = k0 - crossHalf; i <= k0 + crossHalf; i++){
       const k = mod(i, N);
-      if (inTunnel(k)) continue;
       sp.push(pts[k]); sn.push(normals[k]); sh.push(heights[k]);
     }
     if (sp.length < 3) return;
@@ -2396,18 +2405,24 @@ function buildUnderBridge(f, group, T, map){
     yOff = 0.08;
   }
 
-  /* 沿桥的主体条带 */
-  group.add(new THREE.Mesh(ribbonGeometry(sub, subN, -halfWide, halfWide, yOff, undefined, false), surfMat));
-  /* 两岸 */
-  group.add(new THREE.Mesh(ribbonGeometry(sub, subN,  halfWide, bankOuter, 0.02, undefined, false), bankMat));
-  group.add(new THREE.Mesh(ribbonGeometry(sub, subN, -bankOuter, -halfWide, 0.02, undefined, false), bankMat));
+  /* 桥下主体条带：城市图不铺「沿赛道的水带」，
+     只保留后面那条横穿的河 / 过街道路，避免大片水面把赛道泡住 */
+  const cityBridge = map.decor === 'downtown' || map.decor === 'city';
+  if (!cityBridge){
+    group.add(new THREE.Mesh(ribbonGeometry(sub, subN, -halfWide, halfWide, yOff, undefined, false), surfMat));
+    /* 两岸 */
+    group.add(new THREE.Mesh(ribbonGeometry(sub, subN,  halfWide, bankOuter, 0.02, undefined, false), bankMat));
+    group.add(new THREE.Mesh(ribbonGeometry(sub, subN, -bankOuter, -halfWide, 0.02, undefined, false), bankMat));
+  }
 
   /* 垂直于桥向（沿法线）两侧延伸的支臂：让河 / 路真正横穿赛道、向远方伸展 */
   const mid = (i0 + i1) >> 1, k = ((mid%N)+N)%N;
   const t = tangents[k], n = normals[k];
-  const armLen = cross === 'road' ? 300 : 340;
-  const armW = (b - a + 1) * T.ds + 8;
-  const armGeo = new THREE.PlaneGeometry(armLen, armW);
+  const armAcross = cross === 'road' ? 300 : 320;   // 沿法线：河 / 路向远方伸展
+  /* 沿切线方向的宽度：过街道路用正常路宽，城市河道收窄成一条真正的横河，
+     自然主题仍覆盖整个桥跨 */
+  const armW = cross === 'road' ? 34 : (cityBridge ? 130 : (b - a + 1) * T.ds + 8);
+  const armGeo = new THREE.PlaneGeometry(armW, armAcross);
   armGeo.rotateX(-Math.PI/2);
   const arm = new THREE.Mesh(armGeo, surfMat);
   arm.rotation.y = Math.atan2(n.x, n.z);   // 支臂沿法线（横穿赛道）伸展
@@ -2418,7 +2433,7 @@ function buildUnderBridge(f, group, T, map){
     x: pts[k].x, z: pts[k].z,
     nx: normals[k].x, nz: normals[k].z,
     tx: t.x, tz: t.z,
-    halfU: armLen/2, halfV: armW/2
+    halfU: armAcross/2, halfV: armW/2
   });
 
   /* 熔岩补光，让桥下有火光 */
@@ -2431,7 +2446,7 @@ function buildUnderBridge(f, group, T, map){
   /* 城区桥下：过街道路上放几辆社会车辆，强化"桥下有路"的真实感 */
   if (cross === 'road'){
     const dashMat2 = new THREE.MeshBasicMaterial({color: 0xf2c14e, transparent: true, opacity: 0.8});
-    const lineGeo2 = new THREE.PlaneGeometry(armLen*0.92, 0.32); lineGeo2.rotateX(-Math.PI/2);
+    const lineGeo2 = new THREE.PlaneGeometry(armAcross*0.92, 0.32); lineGeo2.rotateX(-Math.PI/2);
     const line2 = new THREE.Mesh(lineGeo2, dashMat2);
     line2.rotation.y = Math.atan2(n.x, n.z);   // 过街路虚线沿法线方向
     line2.position.set(pts[k].x, yOff + 0.03, pts[k].z);
@@ -3602,37 +3617,29 @@ function createTraffic(count){
     race.traffic.push(t);
   }
 
-  /* 城市图：额外生成一批「横穿赛道」的社会车辆。
+  /* 城市图：在十字路口处生成「横穿赛道」的社会车辆。
      它们沿城市街道直线行驶，会直接从虚拟屏障中穿过——
      非赛车不受赛道边界约束，只有比赛车辆被屏障拦下。 */
   if (isCity){
-    const blocks = (map.feats || []).concat(track.urban || []);
-    const crossCount = clamp(Math.round(total*0.6), 2, 8);
-    for (let i=0;i<crossCount;i++){
-      let u = 0.5, k = 0, ok = false, guard = 0;
-      while (!ok && guard++ < 80){
-        u = 0.10 + Math.random()*0.80;
-        k = Math.round(u*track.N) % track.N;
-        /* 避开桥梁/隧道区，并尽量选接近地面的路段，避免车辆浮空 */
-        const hh = track.heights ? track.heights[k] : 0;
-        ok = hh < 1.6 && !blocks.some(f => u > f.u0 - 0.07 && u < f.u1 + 0.07);
-      }
+    (track.crossSpots || []).forEach(k => {
       const pt = track.pts[k], n = track.normals[k];
-      const dirSign = Math.random() < 0.5 ? 1 : -1;
-      const truck = Math.random() < 0.25;
-      const mesh = buildTrafficMesh(truck ? 'truck' : 'car');
-      scene.add(mesh);
-      const speed = truck ? 9 + Math.random()*3 : 12 + Math.random()*6;
-      const t = {
-        kind: truck ? 'truck' : 'car', mesh, cross: true,
-        cx: pt.x, cz: pt.z, nx: n.x*dirSign, nz: n.z*dirSign,
-        dist: -140 + Math.random()*60,
-        h: Math.min(1.2, track.heights ? track.heights[k] : 0),
-        speed, baseSpeed: speed, radius: truck ? 3.6 : 2.7, offset: 0
-      };
-      placeCrossTraffic(t);
-      race.traffic.push(t);
-    }
+      /* 每个路口左右各一辆，分别从两侧驶来 */
+      [1, -1].forEach((dirSign, li) => {
+        const truck = Math.random() < 0.25;
+        const mesh = buildTrafficMesh(truck ? 'truck' : 'car');
+        scene.add(mesh);
+        const speed = truck ? 9 + Math.random()*3 : 12 + Math.random()*6;
+        const t = {
+          kind: truck ? 'truck' : 'car', mesh, cross: true,
+          cx: pt.x, cz: pt.z, nx: n.x*dirSign, nz: n.z*dirSign,
+          dist: -150 - li*45 + Math.random()*55,
+          h: Math.min(1.6, track.heights ? track.heights[k] : 0),
+          speed, baseSpeed: speed, radius: truck ? 3.6 : 2.7, offset: 0
+        };
+        placeCrossTraffic(t);
+        race.traffic.push(t);
+      });
+    });
   }
 }
 
