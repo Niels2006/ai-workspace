@@ -237,10 +237,10 @@ holder.appendChild(renderer.domElement);
 const MAX_ANISO = renderer.capabilities.getMaxAnisotropy();
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xd2e4ec, 620, 2000);
+scene.fog = new THREE.Fog(0xd2e4ec, 870, 2800);
 
 const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 1, 7000);
-camera.position.set(190, 260, 340);
+camera.position.set(266, 364, 476);
 
 const labelRenderer = new CSS2DRenderer();
 labelRenderer.setSize(window.innerWidth, window.innerHeight);
@@ -253,9 +253,9 @@ document.getElementById('labels').appendChild(labelRenderer.domElement);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
-controls.target.set(0, 0, 10);
+controls.target.set(0, 0, 14);
 controls.minDistance = 32;
-controls.maxDistance = 900;
+controls.maxDistance = 1260;
 controls.maxPolarAngle = Math.PI * 0.48;
 controls.autoRotateSpeed = 0.38;
 controls.screenSpacePanning = false;
@@ -321,12 +321,12 @@ const sun = new THREE.DirectionalLight(0xfff3dd, 3.5);
 sun.position.set(-330, 480, 260);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.left = -430;
-sun.shadow.camera.right = 430;
-sun.shadow.camera.top = 430;
-sun.shadow.camera.bottom = -430;
+sun.shadow.camera.left = -520;
+sun.shadow.camera.right = 520;
+sun.shadow.camera.top = 520;
+sun.shadow.camera.bottom = -520;
 sun.shadow.camera.near = 60;
-sun.shadow.camera.far = 1500;
+sun.shadow.camera.far = 1900;
 sun.shadow.bias = -0.0006;
 sun.shadow.normalBias = 0.6;
 scene.add(sun);
@@ -394,20 +394,22 @@ function makeFacadeTexture(p){
   t.anisotropy = MAX_ANISO;
   return t;
 }
+/* 统一为真实施工照片的配色：白墙 / 浅白楼板带 / 深灰横向窗带 / 浅灰分缝 */
 const PALETTES = {
-  warm:    { wall: '#d98a6e', band: '#faf6ec', glassA: '#3f5d70', glassB: '#7fa0b0', mullion: '#f2eee4', line: '#bf7a5e' },
-  pink:    { wall: '#e4a996', band: '#fbf7ef', glassA: '#3f5d70', glassB: '#7fa0b0', mullion: '#f5f0e7', line: '#cf9381' },
-  cool:    { wall: '#a8c8dc', band: '#f7f9fa', glassA: '#3a5a6e', glassB: '#7a9cae', mullion: '#f4f7f8', line: '#8fb2c6' },
-  mauve:   { wall: '#d6a1b2', band: '#fbf5f2', glassA: '#3d5a6a', glassB: '#7c99a6', mullion: '#f5eeeb', line: '#c08c9d' },
-  stone:   { wall: '#ece7da', band: '#fdfbf6', glassA: '#4a6d80', glassB: '#90b3c2', mullion: '#faf7ef', line: '#ded8ca' },
-  neutral: { wall: '#dbd5c7', band: '#f6f3ec', glassA: '#466273', glassB: '#86a2b0', mullion: '#f1eee6', line: '#c8c2b4' }
+  warm:    { wall: '#f3efe6', band: '#fbfaf5', glassA: '#2c3a42', glassB: '#5e6f78', mullion: '#e9e5db', line: '#d8d4ca' },
+  pink:    { wall: '#f5f1e9', band: '#fdfcf7', glassA: '#2b3941', glassB: '#5b6c75', mullion: '#eae6dc', line: '#d9d5cb' },
+  cool:    { wall: '#eef0ef', band: '#fafbfa', glassA: '#2a3a42', glassB: '#5e7078', mullion: '#e6e8e6', line: '#d5d7d4' },
+  mauve:   { wall: '#f2eee9', band: '#fcfaf6', glassA: '#2d3b43', glassB: '#606f78', mullion: '#e9e5dd', line: '#d8d4cc' },
+  stone:   { wall: '#f0ede4', band: '#fcfaf3', glassA: '#2e3d46', glassB: '#62737c', mullion: '#e9e5db', line: '#d6d2c7' },
+  neutral: { wall: '#f1eee7', band: '#fbf9f4', glassA: '#2c3b43', glassB: '#5f7079', mullion: '#e8e4db', line: '#d7d3c9' }
 };
 const facadeTexByKind = {};
 Object.keys(PALETTES).forEach(k => { facadeTexByKind[k] = makeFacadeTexture(PALETTES[k]); });
 
-const corniceMat  = new THREE.MeshStandardMaterial({ color: 0xf0ece1, roughness: 0.85 });
+const corniceMat  = new THREE.MeshStandardMaterial({ color: 0xf4f1e9, roughness: 0.85 });
 const glassDark   = new THREE.MeshStandardMaterial({ color: 0x2f4652, roughness: 0.35, metalness: 0.35 });
-const roofDeckMat = new THREE.MeshStandardMaterial({ color: 0x6e7885, roughness: 0.94 });
+const roofDeckMat = new THREE.MeshStandardMaterial({ color: 0x9aa0a2, roughness: 0.94 });
+const roofEqMat   = new THREE.MeshStandardMaterial({ color: 0x6e7885, roughness: 0.9 });
 const roofGreenMat= new THREE.MeshStandardMaterial({ color: 0x86a06e, roughness: 0.98 });
 
 /* 多边形工具：shape（y 取 -z，与既有坐标约定一致）/ 以中心缩放 / 主轴分析 */
@@ -480,8 +482,8 @@ function gableGeo(len, dep, rh){
    4. 场地 / 地面（由参考总平面生成，建筑与标注已擦除）
    ========================================================= */
 const LC = { x: -19.14, z: -13.63 };
-const TR = { x: 100.9, z: 19.1 };
-const SITE_W = 297, SITE_D = 297;
+const TR = { x: 136.3, z: 40.3 };
+const SITE_W = 460, SITE_D = 460;
 
 const site = new THREE.Group();
 scene.add(site);
@@ -527,7 +529,7 @@ const waterMat = new THREE.ShaderMaterial({
       gl_FragColor = vec4(c, 0.92);
     }`
 });
-const WATERS = [{"pts":[[-13.27,-52.63],[-9.64,-52.34],[-7.61,-51.76],[-7.18,-50.89],[-6.81,-50.75],[-6.52,-51.33],[-4.86,-51.33],[-1.81,-50.75],[-0.22,-49.44],[-0.07,-47.41],[0.58,-46.62],[1.74,-47.05],[2.17,-47.63],[1.88,-48.36],[2.54,-48.28],[4.13,-47.41],[5.15,-46.25],[5.58,-44.8],[6.16,-44.37],[6.89,-44.95],[8.55,-43.93],[11.16,-41.32],[13.48,-37.92],[15.51,-33.71],[17.25,-31.1],[18.7,-30.09],[20.45,-25.81],[22.47,-18.27],[23.2,-13.63],[22.62,-11.89],[22.62,-10.08],[23.2,-8.19],[22.76,-7.18],[21.31,-7.03],[21.02,-4.28],[21.89,1.09],[22.04,3.55],[21.46,3.12],[20.88,4.28],[20.3,7.03],[19.29,8.92],[17.83,9.93],[17.4,11.09],[17.98,12.4],[17.62,12.9],[16.31,12.61],[15.3,12.83],[14.57,13.56],[14.35,14.57],[14.64,15.88],[14.06,17.18],[12.61,18.49],[11.89,19.65],[11.89,20.66],[11.09,21.31],[9.5,21.6],[8.48,22.33],[8.05,23.49],[7.47,23.92],[6.74,23.63],[4.28,25.08],[0.07,28.27],[-3.55,29.87],[-6.6,29.87],[-8.63,30.3],[-9.64,31.17],[-11.24,31.17],[-13.41,30.3],[-14.86,30.3],[-15.59,31.17],[-16.31,31.32],[-17.04,30.74],[-17.76,30.88],[-18.49,31.75],[-19.5,32.19],[-20.81,32.19],[-21.68,31.9],[-22.11,31.32],[-23.13,31.17],[-24.72,31.46],[-25.01,31.54],[-24.0,31.39],[-23.49,30.96],[-23.49,30.23],[-24.43,30.3],[-26.32,31.17],[-28.2,30.59],[-30.09,28.56],[-32.55,27.84],[-35.6,28.42],[-37.77,27.69],[-39.08,25.66],[-40.53,24.65],[-42.12,24.65],[-43.43,23.92],[-44.44,22.47],[-45.46,21.89],[-46.47,22.18],[-48.14,21.17],[-50.46,18.85],[-52.2,16.46],[-53.36,13.99],[-54.37,12.69],[-55.24,12.54],[-55.1,12.25],[-53.94,11.82],[-54.37,10.95],[-56.4,9.64],[-57.27,8.48],[-56.98,7.47],[-54.45,6.96],[-49.66,6.96],[-47.05,7.97],[-46.62,10.0],[-43.21,12.9],[-36.83,16.67],[-31.25,18.56],[-26.46,18.56],[-23.71,17.83],[-22.98,16.38],[-21.39,15.95],[-18.92,16.53],[-17.18,16.38],[-16.17,15.51],[-11.96,15.22],[-4.57,15.51],[0.22,15.3],[2.39,14.57],[3.77,11.53],[4.35,6.16],[5.51,1.23],[7.25,-3.26],[8.12,-8.19],[8.12,-13.56],[7.25,-17.04],[5.51,-18.63],[4.5,-24.14],[4.21,-33.57],[2.97,-39.37],[0.8,-41.54],[-4.28,-42.48],[-12.25,-42.2],[-15.95,-44.66],[-15.37,-49.88],[-15.08,-52.56],[-15.08,-52.71]],"n":4931},{"pts":[[35.23,115.71],[36.1,118.61],[39.51,120.06],[45.46,120.06],[48.79,118.75],[49.52,116.14],[74.46,114.84],[123.61,114.84],[148.19,117.38],[148.19,122.45],[120.71,124.84],[65.76,124.55],[29.87,124.7],[13.05,125.28],[4.06,124.99],[2.9,123.83],[2.75,121.44],[3.62,117.81],[9.64,116.0],[20.81,116.0],[28.49,115.64],[32.7,114.91],[34.8,114.48],[34.8,114.33]],"n":4236}];
+const WATERS = [{"pts":[[-20.56,-81.52],[-14.93,-81.07],[-11.79,-80.18],[-11.12,-78.83],[-10.55,-78.61],[-10.1,-79.51],[-7.53,-79.51],[-2.8,-78.61],[-0.34,-76.58],[-0.11,-73.44],[0.9,-72.21],[2.7,-72.88],[3.36,-73.78],[2.91,-74.91],[3.93,-74.79],[6.4,-73.44],[7.98,-71.64],[8.64,-69.4],[9.54,-68.73],[10.67,-69.63],[13.24,-68.05],[17.29,-64.0],[20.88,-58.74],[24.02,-52.22],[26.72,-48.17],[28.97,-46.61],[31.68,-39.98],[34.81,-28.3],[35.94,-21.11],[35.04,-18.42],[35.04,-15.61],[35.94,-12.69],[35.26,-11.12],[33.01,-10.89],[32.56,-6.63],[33.91,1.69],[34.14,5.5],[33.24,4.83],[32.34,6.63],[31.44,10.89],[29.88,13.82],[27.62,15.38],[26.95,17.18],[27.85,19.21],[27.29,19.98],[25.26,19.53],[23.7,19.87],[22.57,21.0],[22.23,22.57],[22.68,24.6],[21.78,26.61],[19.53,28.64],[18.42,30.44],[18.42,32.0],[17.18,33.01],[14.72,33.46],[13.14,34.59],[12.47,36.39],[11.57,37.05],[10.44,36.6],[6.63,38.85],[0.11,43.79],[-5.5,46.27],[-10.22,46.27],[-13.37,46.93],[-14.93,48.28],[-17.41,48.28],[-20.77,46.93],[-23.02,46.93],[-24.15,48.28],[-25.26,48.51],[-26.39,47.62],[-27.51,47.83],[-28.64,49.18],[-30.21,49.86],[-32.23,49.86],[-33.58,49.41],[-34.25,48.51],[-35.83,48.28],[-38.29,48.73],[-38.74,48.86],[-37.18,48.62],[-36.39,47.96],[-36.39,46.83],[-37.84,46.93],[-40.77,48.28],[-43.68,47.38],[-46.61,44.24],[-50.42,43.12],[-55.14,44.02],[-58.51,42.89],[-60.53,39.75],[-62.78,38.18],[-65.24,38.18],[-67.27,37.05],[-68.84,34.81],[-70.42,33.91],[-71.98,34.36],[-74.57,32.79],[-78.16,29.2],[-80.86,25.5],[-82.65,21.67],[-84.22,19.66],[-85.57,19.42],[-85.35,18.98],[-83.55,18.31],[-84.22,16.96],[-87.36,14.93],[-88.71,13.14],[-88.26,11.57],[-84.34,10.78],[-76.92,10.78],[-72.88,12.35],[-72.21,15.49],[-66.93,19.98],[-57.05,25.82],[-48.41,28.75],[-40.99,28.75],[-36.73,27.62],[-35.6,25.37],[-33.13,24.71],[-29.31,25.6],[-26.61,25.37],[-25.05,24.02],[-18.53,23.58],[-7.08,24.02],[0.34,23.7],[3.7,22.57],[5.84,17.86],[6.74,9.54],[8.53,1.91],[11.23,-5.05],[12.58,-12.69],[12.58,-21.0],[11.23,-26.39],[8.53,-28.86],[6.97,-37.39],[6.52,-52.0],[4.6,-60.98],[1.24,-64.35],[-6.63,-65.8],[-18.98,-65.37],[-24.71,-69.18],[-23.81,-77.26],[-23.36,-81.42],[-23.36,-81.65]],"n":4931},{"pts":[[54.57,179.23],[55.92,183.73],[61.2,185.97],[70.42,185.97],[75.58,183.94],[76.71,179.9],[115.34,177.89],[191.47,177.89],[229.55,181.82],[229.55,189.68],[186.98,193.38],[101.86,192.93],[46.27,193.16],[20.21,194.06],[6.29,193.61],[4.49,191.81],[4.26,188.11],[5.61,182.49],[14.93,179.68],[32.23,179.68],[44.13,179.13],[50.65,178.0],[53.91,177.33],[53.91,177.1]],"n":4236}];
 WATERS.forEach(w => {
   const sh = new THREE.Shape();
   sh.moveTo(w.pts[0][0], -w.pts[0][1]);
@@ -558,8 +560,8 @@ function addLabel(x, z, y, text, color){
   return obj;
 }
 
-const BUILDINGS = [{"cx":-102.52,"cz":49.16,"pts":[[-110.35,30.89],[-84.25,56.99],[-94.69,67.43],[-120.79,41.33]],"k":"admin"},{"cx":-88.39,"cz":73.63,"pts":[[-79.69,57.44],[-77.01,88.06],[-97.08,89.82],[-99.76,59.19]],"k":"admin"},{"cx":29.16,"cz":86.69,"pts":[[15.24,74.8],[43.08,74.8],[43.08,98.58],[15.24,98.58]],"k":"lab"},{"cx":47.17,"cz":-98.96,"pts":[[47.98,-120.61],[62.26,-83.41],[46.37,-77.31],[32.09,-114.51]],"k":"dorm"},{"cx":67.18,"cz":-72.15,"pts":[[62.69,-84.46],[79.15,-66.81],[71.67,-59.83],[55.2,-77.48]],"k":"dorm"},{"cx":-60.76,"cz":28.86,"pts":[[-72.94,6.24],[-38.14,41.04],[-48.58,51.48],[-83.38,16.68]],"k":"admin"},{"cx":82.23,"cz":-108.84,"pts":[[85.7,-119.96],[89.61,-99.84],[78.75,-97.73],[74.84,-117.85]],"k":"dorm"},{"cx":101.09,"cz":-84.72,"pts":[[89.75,-105.38],[121.34,-72.68],[112.42,-64.06],[80.83,-96.77]],"k":"dorm"},{"cx":2.43,"cz":-86.66,"pts":[[6.45,-114.4],[9.33,-59.49],[-1.6,-58.91],[-4.48,-113.83]],"k":"dorm"},{"cx":44.71,"cz":-22.65,"pts":[[42.78,-34.74],[56.95,-22.85],[46.64,-10.56],[32.47,-22.45]],"k":"canteen"},{"cx":59.61,"cz":-12.89,"pts":[[75.04,-17.71],[56.99,3.06],[44.18,-8.07],[62.23,-28.84]],"k":"canteen"},{"cx":28.45,"cz":-94.78,"pts":[[32.81,-119.04],[35.33,-71.1],[24.1,-70.51],[21.58,-118.45]],"k":"dorm"},{"cx":-71.41,"cz":-108.33,"pts":[[-67.95,-121.82],[-67.02,-95.11],[-74.87,-94.84],[-75.8,-121.55]],"k":"teach"},{"cx":-56.75,"cz":-81.97,"pts":[[-66.43,-100.12],[-40.13,-69.86],[-47.08,-63.82],[-73.38,-94.08]],"k":"teach"},{"cx":-42.4,"cz":63.46,"pts":[[-35.3,44.17],[-30.85,80.45],[-49.49,82.74],[-53.95,46.46]],"k":"admin"},{"cx":-108.3,"cz":-50.21,"pts":[[-116.24,-66.34],[-93.43,-40.1],[-100.37,-34.07],[-123.18,-60.31]],"k":"teach"},{"cx":-90.55,"cz":-34.47,"pts":[[-80.64,-35.38],[-89.72,-24.55],[-100.46,-33.56],[-91.38,-44.39]],"k":"teach"},{"cx":38.97,"cz":-45.04,"pts":[[28.79,-59.38],[55.64,-50.66],[49.15,-30.7],[22.31,-39.42]],"k":"mall"},{"cx":-101.21,"cz":-101.01,"pts":[[-95.12,-118.7],[-95.12,-83.32],[-107.3,-83.32],[-107.3,-118.7]],"k":"teach"},{"cx":-79.89,"cz":-62.87,"pts":[[-87.58,-76.94],[-65.83,-55.19],[-72.21,-48.81],[-93.96,-70.56]],"k":"teach"},{"cx":-64.09,"cz":-52.0,"pts":[[-54.81,-56.93],[-69.02,-42.72],[-73.37,-47.07],[-59.16,-61.28]],"k":"teach"},{"cx":17.27,"cz":63.49,"pts":[[19.88,56.82],[19.88,70.16],[14.66,70.16],[14.66,56.82]],"k":"lab"},{"cx":30.61,"cz":61.17,"pts":[[20.46,56.82],[40.76,56.82],[40.76,65.52],[20.46,65.52]],"k":"lab"},{"cx":-123.11,"cz":83.09,"pts":[[-132.1,79.32],[-114.12,79.32],[-114.12,86.86],[-132.1,86.86]],"k":"admin"},{"cx":-66.56,"cz":76.74,"pts":[[-57.04,79.28],[-75.76,80.26],[-76.08,74.2],[-57.36,73.22]],"k":"admin"},{"cx":-19.14,"cz":-13.63,"pts":[[-41.76,-39.44],[3.48,-39.44],[3.48,12.18],[-41.76,12.18]],"k":"lib","holes":[[[-33.68,-28.94],[-5.18,-28.94],[-5.18,5.16],[-33.68,5.16]]]},{"cx":-118.6,"cz":33.0,"k":"admin","pts":[[-123.0,-22.0],[-114.2,-22.0],[-114.2,88.0],[-123.0,88.0]]}];
-const TREES = [[-106.72,0.7],[-69.95,78.82],[-128.41,-11.19],[-126.44,0.99],[-126.56,75.75],[-74.53,0.12],[-98.83,0.46],[-139.66,76.21],[113.33,-76.97],[-101.79,98.54],[-114.26,0.64],[-58.87,-77.31],[-4.99,51.45],[-20.07,70.53],[-40.31,127.6],[-100.51,127.54],[-29.06,-112.75],[-13.63,111.94],[-52.08,126.56],[65.31,95.93],[38.69,102.02],[25.69,-76.5],[-83.64,0.41],[-26.27,98.37],[-82.3,127.31],[-14.09,-122.03],[-28.42,-99.7],[-145.12,-91.52],[-3.6,60.9],[-126.85,-69.08],[29.35,-62.35],[133.05,-54.23],[15.08,86.13],[67.22,-74.53],[-96.28,19.6],[-76.27,65.95],[-107.76,142.62],[-85.2,142.97],[76.68,-63.86],[-84.8,-23.72],[-135.43,-17.86],[-21.75,61.6],[-33.23,102.02],[-35.96,142.1],[-115.65,-134.44],[-96.11,-134.33],[-45.18,-116.12],[54.52,83.11],[-69.66,113.74],[121.74,-133.46],[-96.45,-91.23],[-74.01,7.77],[-145.35,-125.22],[48.6,-63.39],[-62.29,-19.72],[-71.28,13.75],[-33.7,30.45],[-110.78,34.92],[35.79,110.84],[-130.15,-134.39],[-23.43,52.43],[22.04,26.8],[-41.06,-49.13],[54.4,142.27],[-138.85,-134.97],[-91.47,116.87],[-141.11,127.48],[-139.2,-127.08],[-28.71,-122.5],[-41.59,-84.22],[-35.96,-46.98],[-134.27,108.75],[114.43,-133.69],[-136.3,-25.52],[93.84,101.15],[-90.6,142.74],[-112.58,-126.96],[108.0,-84.91],[-144.77,-75.75],[-23.03,-47.85],[35.55,24.59],[-23.55,33.35],[-1.68,78.71],[-111.48,126.79],[-23.72,141.75],[-44.95,-108.69],[13.92,-55.68],[-108.58,-9.34],[-69.37,64.84],[137.87,99.41],[-61.07,113.22],[70.64,142.68],[-4.29,-63.51],[138.39,-45.24],[-2.2,69.19],[-134.44,127.37],[54.69,-75.28],[33.29,18.27],[-146.39,72.33],[-75.34,126.96],[140.94,142.51],[86.88,-133.86],[21.75,-57.88],[-124.87,-24.24],[-97.32,116.29],[129.11,142.97],[-24.71,-70.35],[25.52,29.52],[103.07,108.0],[61.6,142.51],[-122.84,-134.04],[-31.73,111.3],[86.59,142.85],[74.3,-54.0],[-16.99,-52.03],[-18.5,-46.17],[33.0,33.58],[-42.8,142.16],[44.78,142.56],[0.06,146.68],[-17.23,-101.33],[-74.3,-25.35],[-87.52,120.47],[-96.98,142.68],[-107.3,-128.06],[-15.25,-115.42],[-62.87,-86.48],[-63.39,-83.0],[-93.32,-82.65],[-62.99,-25.46],[38.11,-13.17],[-5.1,44.49],[58.06,97.27],[-70.7,127.19],[-45.53,-121.57],[54.17,-56.26],[143.49,-43.62],[-91.64,-1.45],[-129.46,-92.74],[-105.27,-43.04],[49.01,20.07],[-64.79,125.57],[-73.89,143.09],[94.6,-102.14],[101.62,-58.35],[-141.29,-53.36],[-118.78,85.72],[-147.55,-133.81],[123.66,-112.75],[-11.14,-102.02],[51.62,-71.46],[138.97,-59.28],[-55.74,-37.12],[-81.32,-17.23],[-75.69,48.6],[86.94,102.83],[146.91,103.53],[-68.56,143.26],[-108.81,-133.98],[27.03,-126.44],[-13.28,-108.92],[-128.35,-83.11],[141.23,-50.4],[7.95,-46.34],[-73.49,-38.8],[18.21,-33.29],[-132.94,-28.94],[-134.91,16.3],[27.78,35.32],[-63.28,68.56],[-32.25,118.32],[107.42,142.27],[-44.95,-100.92],[113.1,-61.31],[14.5,-40.02],[-114.38,-21.75],[-57.88,11.25],[-147.61,36.31],[74.36,96.51],[-101.96,142.39],[38.8,142.62],[-141.58,-97.32],[-30.45,-89.61],[-147.84,-81.78],[142.45,-63.92],[-123.54,-63.45],[-83.69,-63.57],[-61.36,-49.18],[-140.94,108.17],[92.22,143.03],[-53.82,-81.84],[60.44,-80.21],[1.91,-50.29],[-51.1,5.57],[45.7,25.4],[82.82,100.28],[-21.58,116.81],[134.21,142.62],[21.29,-72.85],[70.41,-58.58],[-39.5,-40.37],[-56.78,5.74],[-8.41,72.33],[-110.78,74.12],[80.45,102.89],[-56.09,112.75],[-146.39,126.96],[-29.17,141.64],[30.39,142.27],[146.39,-92.45],[71.28,-66.87],[109.27,-61.36],[63.45,-59.62],[-112.17,-49.13],[53.19,-37.06],[32.6,-29.17],[41.76,23.55],[-102.25,33.41],[-25.4,103.65],[96.63,142.04]];
+const BUILDINGS = [{"cx":-158.8,"cz":76.15,"pts":[[-166.63,57.88],[-140.53,83.98],[-150.97,94.42],[-177.07,68.32]],"k":"admin"},{"cx":-136.92,"cz":114.05,"pts":[[-128.22,97.86],[-125.54,128.48],[-145.61,130.24],[-148.29,99.61]],"k":"admin"},{"cx":45.17,"cz":134.28,"pts":[[31.25,122.39],[59.09,122.39],[59.09,146.17],[31.25,146.17]],"k":"lab"},{"cx":73.07,"cz":-153.29,"pts":[[73.88,-174.94],[88.16,-137.74],[72.27,-131.64],[57.99,-168.84]],"k":"dorm"},{"cx":104.06,"cz":-111.76,"pts":[[99.57,-124.07],[116.03,-106.42],[108.55,-99.44],[92.08,-117.09]],"k":"dorm"},{"cx":-94.12,"cz":44.7,"pts":[[-106.3,22.08],[-71.5,56.88],[-81.94,67.32],[-116.74,32.52]],"k":"admin"},{"cx":127.37,"cz":-168.59,"pts":[[130.84,-179.71],[134.75,-159.59],[123.89,-157.48],[119.98,-177.6]],"k":"dorm"},{"cx":156.59,"cz":-131.23,"pts":[[145.25,-151.89],[176.84,-119.19],[167.92,-110.57],[136.33,-143.28]],"k":"dorm"},{"cx":3.76,"cz":-134.24,"pts":[[7.78,-161.98],[10.66,-107.07],[-0.27,-106.49],[-3.15,-161.41]],"k":"dorm"},{"cx":69.26,"cz":-35.08,"pts":[[67.33,-47.17],[81.5,-35.28],[71.19,-22.99],[57.02,-34.88]],"k":"canteen"},{"cx":92.34,"cz":-19.97,"pts":[[107.77,-24.79],[89.72,-4.02],[76.91,-15.15],[94.96,-35.92]],"k":"canteen"},{"cx":44.07,"cz":-146.81,"pts":[[48.43,-171.07],[50.95,-123.13],[39.72,-122.54],[37.2,-170.48]],"k":"dorm"},{"cx":-110.61,"cz":-167.8,"pts":[[-107.15,-181.29],[-106.22,-154.58],[-114.07,-154.31],[-115.0,-181.02]],"k":"teach"},{"cx":-87.91,"cz":-126.97,"pts":[[-97.59,-145.12],[-71.29,-114.86],[-78.24,-108.82],[-104.54,-139.08]],"k":"teach"},{"cx":-65.68,"cz":98.3,"pts":[[-58.58,79.01],[-54.13,115.29],[-72.77,117.58],[-77.23,81.3]],"k":"admin"},{"cx":-167.76,"cz":-77.78,"pts":[[-175.7,-93.91],[-152.89,-67.67],[-159.83,-61.64],[-182.64,-87.88]],"k":"teach"},{"cx":-140.26,"cz":-53.39,"pts":[[-130.35,-54.3],[-139.43,-43.47],[-150.17,-52.48],[-141.09,-63.31]],"k":"teach"},{"cx":60.36,"cz":-69.77,"pts":[[50.18,-84.11],[77.03,-75.39],[70.54,-55.43],[43.7,-64.15]],"k":"mall"},{"cx":-156.77,"cz":-156.46,"pts":[[-150.68,-174.15],[-150.68,-138.77],[-162.86,-138.77],[-162.86,-174.15]],"k":"teach"},{"cx":-123.75,"cz":-97.39,"pts":[[-131.44,-111.46],[-109.69,-89.71],[-116.07,-83.33],[-137.82,-105.08]],"k":"teach"},{"cx":-99.28,"cz":-80.55,"pts":[[-90.0,-85.48],[-104.21,-71.27],[-108.56,-75.62],[-94.35,-89.83]],"k":"teach"},{"cx":26.75,"cz":98.35,"pts":[[29.36,91.68],[29.36,105.02],[24.14,105.02],[24.14,91.68]],"k":"lab"},{"cx":47.41,"cz":94.75,"pts":[[37.26,90.4],[57.56,90.4],[57.56,99.1],[37.26,99.1]],"k":"lab"},{"cx":-190.7,"cz":128.71,"pts":[[-199.69,124.94],[-181.71,124.94],[-181.71,132.48],[-199.69,132.48]],"k":"admin"},{"cx":-103.1,"cz":118.87,"pts":[[-93.58,121.41],[-112.3,122.39],[-112.62,116.33],[-93.9,115.35]],"k":"admin"},{"cx":-29.65,"cz":-21.11,"pts":[[-52.27,-46.92],[-7.03,-46.92],[-7.03,4.7],[-52.27,4.7]],"k":"lib","holes":[[[-44.19,-36.42],[-15.69,-36.42],[-15.69,-2.32],[-44.19,-2.32]]]},{"cx":-183.71,"cz":51.12,"k":"admin","pts":[[-188.11,-3.88],[-179.31,-3.88],[-179.31,106.12],[-188.11,106.12]]}];
+const TREES = [[-165.31,1.08],[-108.35,122.09],[-198.91,-17.33],[-195.86,1.53],[-196.04,117.34],[-115.45,0.19],[-153.09,0.71],[-216.33,118.05],[175.55,-119.23],[-157.67,152.64],[-176.99,0.99],[-91.19,-119.75],[-7.73,79.7],[-31.09,109.25],[-62.44,197.65],[-155.69,197.56],[-45.01,-174.65],[-21.11,173.4],[-80.67,196.04],[101.17,148.6],[59.93,158.03],[39.79,-118.5],[-129.56,0.64],[-40.69,152.38],[-127.48,197.2],[-21.83,-189.02],[-44.02,-154.44],[-224.79,-141.76],[-5.58,94.33],[-196.49,-107.0],[45.46,-96.58],[206.09,-84.0],[23.36,133.42],[104.12,-115.45],[-149.14,30.36],[-118.14,102.16],[-166.92,220.92],[-131.97,221.46],[118.78,-98.92],[-131.36,-36.74],[-209.78,-27.67],[-33.69,95.42],[-51.47,158.03],[-55.7,220.11],[-179.14,-208.25],[-148.87,-208.08],[-69.98,-179.87],[84.45,128.74],[-107.9,176.18],[188.58,-206.73],[-149.4,-141.32],[-114.64,12.04],[-225.15,-193.97],[75.28,-98.19],[-96.49,-30.55],[-110.41,21.3],[-52.2,47.17],[-171.6,54.09],[55.44,171.69],[-201.6,-208.17],[-36.29,81.21],[34.14,41.51],[-63.6,-76.1],[84.27,220.38],[-215.08,-209.07],[-141.69,181.03],[-218.58,197.47],[-215.62,-196.85],[-44.47,-189.75],[-64.42,-130.46],[-55.7,-72.77],[-207.98,168.45],[177.25,-207.09],[-211.13,-39.53],[145.36,156.68],[-140.34,221.1],[-174.39,-196.66],[167.29,-131.53],[-224.25,-117.34],[-35.67,-74.12],[55.07,38.09],[-36.48,51.66],[-2.6,121.92],[-172.68,196.4],[-36.74,219.57],[-69.63,-168.36],[21.56,-86.25],[-168.19,-14.47],[-107.45,100.44],[213.56,153.99],[-94.6,175.38],[109.42,221.01],[-6.65,-98.38],[214.37,-70.08],[-3.41,107.18],[-208.25,197.3],[84.71,-116.61],[51.57,28.3],[-226.76,112.04],[-116.7,196.66],[218.32,220.75],[134.58,-207.35],[33.69,-89.66],[-193.42,-37.55],[-150.75,180.13],[199.99,221.46],[-38.28,-108.97],[39.53,45.73],[159.66,167.29],[95.42,220.75],[-190.28,-207.63],[-49.15,172.4],[134.13,221.27],[115.09,-83.65],[-26.32,-80.59],[-28.66,-71.52],[51.12,52.02],[-66.3,220.21],[69.36,220.83],[0.09,227.21],[-26.69,-156.96],[-115.09,-39.27],[-135.57,186.61],[-150.22,221.01],[-166.21,-198.36],[-23.62,-178.79],[-97.39,-133.96],[-98.19,-128.57],[-144.55,-128.02],[-97.57,-39.44],[59.03,-20.4],[-7.9,68.92],[89.93,150.67],[-109.51,197.02],[-70.53,-188.31],[83.91,-87.15],[222.27,-67.57],[-141.95,-2.25],[-200.53,-143.65],[-163.06,-66.67],[75.92,31.09],[-100.36,194.51],[-114.46,221.65],[146.54,-158.21],[157.41,-90.38],[-218.86,-82.65],[-183.99,132.78],[-228.55,-207.27],[191.55,-174.65],[-17.26,-158.03],[79.96,-110.69],[215.26,-91.82],[-86.34,-57.5],[-125.96,-26.69],[-117.24,75.28],[134.67,159.28],[227.56,160.37],[-106.2,221.91],[-168.55,-207.54],[41.87,-195.86],[-20.57,-168.72],[-198.81,-128.74],[218.77,-78.07],[12.31,-71.78],[-113.84,-60.1],[28.21,-51.57],[-205.92,-44.83],[-208.98,25.25],[43.03,54.71],[-98.02,106.2],[-49.96,183.28],[166.39,220.38],[-69.63,-156.33],[175.19,-94.97],[22.46,-61.99],[-177.17,-33.69],[-89.66,17.43],[-228.65,56.24],[115.18,149.49],[-157.94,220.56],[60.1,220.92],[-219.31,-150.75],[-47.17,-138.81],[-229.0,-126.68],[220.66,-99.01],[-191.36,-98.28],[-129.64,-98.47],[-95.05,-76.18],[-218.32,167.56],[142.85,221.55],[-83.37,-126.77],[93.62,-124.25],[2.96,-77.9],[-79.15,8.63],[70.79,39.34],[128.29,155.33],[-33.43,180.94],[207.89,220.92],[32.98,-112.84],[109.07,-90.74],[-61.19,-62.53],[-87.95,8.89],[-13.03,112.04],[-171.6,114.81],[124.62,159.38],[-86.88,174.65],[-226.76,196.66],[-45.18,219.4],[47.07,220.38],[226.76,-143.21],[110.41,-103.58],[169.26,-95.05],[98.28,-92.35],[-173.75,-76.1],[82.39,-57.41],[50.5,-45.18],[64.69,36.48],[-158.39,51.75],[-39.34,160.55],[149.68,220.02]];
 
 function polyPerim(pts){
   let p = 0;
@@ -584,17 +586,17 @@ function bbox(pts){
 }
 
 const BI = {
-  dorm:    { name:'学生公寓', type:'live',  h:19.8, roof:0x4b525b, wall:'pink',  style:'gable',
+  dorm:    { name:'学生公寓', type:'live',  h:19.8, roof:0xb4b8b6, wall:'pink',  style:'flat',
              desc:'北区学生公寓，标准四人间，配独立卫浴、公共洗衣房与自习室。' },
-  teach:   { name:'教学楼',   type:'teach', h:19.0, roof:0x4f5761, wall:'warm',  style:'gable',
+  teach:   { name:'教学楼',   type:'teach', h:19.0, roof:0xb0b4b2, wall:'warm',  style:'flat',
              desc:'教学组团，公共基础课与专业课教室，围合出庭院绿地。' },
-  admin:   { name:'综合楼',   type:'admin', h:19.0, roof:0x6e7885, wall:'stone', style:'flat',
+  admin:   { name:'综合楼',   type:'admin', h:19.0, roof:0xb6b9b6, wall:'stone', style:'flat',
              desc:'校园西侧综合楼群，集行政办公、公共教学与实训用房于一体。' },
-  canteen: { name:'学生食堂', type:'live',  h:11.5, roof:0x6e7885, wall:'mauve', style:'flat',
+  canteen: { name:'学生食堂', type:'live',  h:11.5, roof:0xb0b4b2, wall:'mauve', style:'flat',
              desc:'学生食堂，可同时容纳两千余人就餐，设大众餐厅、风味档口与教工餐厅。' },
-  mall:    { name:'商业综合体', type:'live', h:10.5, roof:0x6e7885, wall:'cool', style:'flat',
+  mall:    { name:'商业综合体', type:'live', h:10.5, roof:0xb0b4b2, wall:'cool', style:'flat',
              desc:'商业综合体，超市、文具、快递与生活服务，服务北部生活区。' },
-  lab:     { name:'实训馆',   type:'teach', h:14.5, roof:0x515962, wall:'cool',  style:'gable',
+  lab:     { name:'实训馆',   type:'teach', h:14.5, roof:0xb0b4b2, wall:'cool',  style:'flat',
              desc:'专业实训场馆，提供项目化教学与技能实训空间。' }
 };
 function classify(k, area){
@@ -708,11 +710,22 @@ function buildFootprint(b){
     deck.receiveShadow = true;
     site.add(deck);
 
+    /* 女儿墙：沿轮廓外扩 1.1m 的白色环墙，高出屋面 0.9m */
+    const parapetShape = shapeOf(pts, null, 1 + 1.1 / longSide, cx, cz);
+    parapetShape.holes.push(polyPath(pts));
+    if (holes) holes.forEach(h => parapetShape.holes.push(polyPath(h)));
+    const parGeo = new THREE.ExtrudeGeometry(parapetShape, { depth: 0.9, bevelEnabled: false, curveSegments: 1 });
+    parGeo.rotateX(-Math.PI / 2);
+    const par = new THREE.Mesh(parGeo, corniceMat);
+    par.position.y = info.h + 0.5;
+    par.castShadow = true; par.receiveShadow = true;
+    site.add(par);
+
     if (area > 900){
       const n = area > 2400 ? 2 : 1;
       for (let i = 0; i < n; i++){
         const ew = clamp(bb.w * 0.16, 3, 9), ed = clamp(bb.d * 0.16, 3, 9);
-        const eq = new THREE.Mesh(new THREE.BoxGeometry(ew, 2.0, ed), roofDeckMat);
+        const eq = new THREE.Mesh(new THREE.BoxGeometry(ew, 2.0, ed), roofEqMat);
         eq.position.set(cx + (i ? bb.w * 0.17 : -bb.w * 0.1), info.h + 1.5, cz + (i ? -bb.d * 0.13 : bb.d * 0.08));
         eq.castShadow = true; eq.receiveShadow = true;
         site.add(eq);
@@ -734,7 +747,7 @@ function buildLibrary(lib){
 
   const perim = polyPerim(pts);
   const sideMat = sideMaterial(perim, h, 'stone');
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0x6e7885, roughness: 0.94 });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0xb4b8b6, roughness: 0.94 });
   const geo = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false, curveSegments: 1 });
   geo.rotateX(-Math.PI / 2);
   const mesh = new THREE.Mesh(geo, [roofMat, sideMat]);
@@ -762,7 +775,7 @@ function buildLibrary(lib){
   const libCor = new THREE.ExtrudeGeometry(corShape,
     { depth: 1.1, bevelEnabled: false, curveSegments: 1 });
   libCor.rotateX(-Math.PI / 2);
-  const libCorMesh = new THREE.Mesh(libCor, new THREE.MeshStandardMaterial({ color: 0x6e7885, roughness: 0.92 }));
+  const libCorMesh = new THREE.Mesh(libCor, new THREE.MeshStandardMaterial({ color: 0xb6b9b6, roughness: 0.92 }));
   libCorMesh.position.y = h - 0.6;
   libCorMesh.castShadow = true; libCorMesh.receiveShadow = true;
   site.add(libCorMesh);
@@ -803,7 +816,7 @@ const flatMat = (c, r) => new THREE.MeshStandardMaterial({ color: c, roughness: 
 /* 1) 球场组团：图书馆西北侧的 4 片彩色网球场 */
 function buildCourts(){
   const g = new THREE.Group();
-  g.position.set(-21.8, 0, -95.1);
+  g.position.set(-33.8, 0, -147.3);
   g.rotation.y = 0.08;
   const apron = new THREE.Mesh(new THREE.BoxGeometry(33, 0.26, 50), flatMat(0xa85a3c));
   apron.position.y = 0.14; apron.receiveShadow = true; g.add(apron);
@@ -836,7 +849,7 @@ function buildCourts(){
 /* 2) 停车场：图书馆南侧斜列式停车区 + 车辆 */
 function buildParking(){
   const g = new THREE.Group();
-  g.position.set(-2.1, 0, 66);
+  g.position.set(-3.3, 0, 102.2);
   g.rotation.y = 0.42;
   const slab = new THREE.Mesh(new THREE.BoxGeometry(44, 0.2, 38), flatMat(0x8d9195));
   slab.position.y = 0.12; slab.receiveShadow = true; g.add(slab);
@@ -860,35 +873,133 @@ function buildParking(){
   site.add(g);
 }
 
-/* 3) 南门：跨河桥 + 门岗 */
+/* 3) 中轴：礼仪广场 + 南校门（拱形门头 + 门岗） */
+const AXIS_X = -18;
+function buildPlaza(){
+  const g = new THREE.Group();
+  const border = new THREE.Mesh(new THREE.BoxGeometry(46, 0.12, 64), flatMat(0xd6d0c2, 0.92));
+  border.position.set(AXIS_X, 0.08, 188); border.receiveShadow = true; g.add(border);
+  const pave = new THREE.Mesh(new THREE.BoxGeometry(42, 0.16, 60), flatMat(0xefeadd, 0.9));
+  pave.position.set(AXIS_X, 0.16, 188); pave.receiveShadow = true; g.add(pave);
+  /* 中轴石带 */
+  const mid = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.1, 60), flatMat(0x93979a, 0.85));
+  mid.position.set(AXIS_X, 0.27, 188); mid.receiveShadow = true; g.add(mid);
+  /* 广场 → 校园的林荫道 */
+  const path = new THREE.Mesh(new THREE.BoxGeometry(22, 0.16, 38), flatMat(0xe9e4d7, 0.9));
+  path.position.set(AXIS_X, 0.16, 139); path.receiveShadow = true; g.add(path);
+  /* 两侧树池 */
+  [-1, 1].forEach(s => {
+    for (let i = 0; i < 3; i++){
+      const rim = new THREE.Mesh(new THREE.BoxGeometry(7, 0.7, 7), flatMat(0xcfc9ba, 0.9));
+      rim.position.set(AXIS_X + s * 16, 0.35, 196 - i * 15); rim.receiveShadow = true; g.add(rim);
+      const soil = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.24, 6.2), flatMat(0x7a8f5c, 1));
+      soil.position.set(AXIS_X + s * 16, 0.74, 196 - i * 15); soil.receiveShadow = true; g.add(soil);
+    }
+  });
+  /* 旗杆 */
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 22, 10), flatMat(0xd7dade, 0.45, 0.5));
+  pole.position.set(AXIS_X, 11.2, 207); pole.castShadow = true; g.add(pole);
+  const flag = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.9, 0.12), flatMat(0xc0392b, 0.8));
+  flag.position.set(AXIS_X + 2.4, 20.1, 207); flag.castShadow = true; g.add(flag);
+  site.add(g);
+}
+
 function buildGate(){
   const g = new THREE.Group();
-  g.position.set(-14, 0, 0);
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(15, 0.9, 21), flatMat(0xddd8cb, 0.85));
-  deck.position.set(8, 1.0, 119.5); deck.castShadow = true; deck.receiveShadow = true; g.add(deck);
-  const rail = flatMat(0xece7da, 0.7);
-  [-7.2, 7.2].forEach(dx => {
-    const r = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.0, 21), rail);
-    r.position.set(8 + dx, 1.95, 119.5); r.castShadow = true; g.add(r);
+  const Z = 224, HALF = 15;
+  const white = flatMat(0xf2eee4, 0.86), gray = flatMat(0xb4b7b4, 0.9);
+  /* 门柱 */
+  [-HALF, HALF].forEach(dx => {
+    const pier = new THREE.Mesh(new THREE.BoxGeometry(3.6, 9, 3.6), white);
+    pier.position.set(AXIS_X + dx, 4.5, Z); pier.castShadow = true; pier.receiveShadow = true; g.add(pier);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.4, 4.4), gray);
+    cap.position.set(AXIS_X + dx, 9.2, Z); cap.castShadow = true; g.add(cap);
   });
-  /* 门岗 */
-  const pierMat = flatMat(0xd9d4c6, 0.85);
-  [-6.4, 6.4].forEach(dx => {
-    const p = new THREE.Mesh(new THREE.BoxGeometry(2.2, 5.6, 2.2), pierMat);
-    p.position.set(8 + dx, 2.8, 105.5); p.castShadow = true; g.add(p);
+  /* 拱形门头：半圆环 + 压扁，形成白拱 */
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(HALF, 0.95, 10, 40, Math.PI), white);
+  arch.position.set(AXIS_X, 9, Z);
+  arch.scale.set(1, 0.52, 1);
+  arch.castShadow = true; g.add(arch);
+  /* 拱上校名牌 */
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(17, 2.8, 0.9), white);
+  plate.position.set(AXIS_X, 12.4, Z); plate.castShadow = true; g.add(plate);
+  const inset = new THREE.Mesh(new THREE.BoxGeometry(15.4, 1.5, 0.2), flatMat(0x3a434b, 0.6));
+  inset.position.set(AXIS_X, 12.4, Z + 0.5); g.add(inset);
+  /* 门岗（左右各一） */
+  [-26, 26].forEach(dx => {
+    const room = new THREE.Mesh(new THREE.BoxGeometry(7, 3.6, 5.6), white);
+    room.position.set(AXIS_X + dx, 1.8, 217); room.castShadow = true; room.receiveShadow = true; g.add(room);
+    const rr = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.42, 6.2), gray);
+    rr.position.set(AXIS_X + dx, 3.8, 217); rr.castShadow = true; g.add(rr);
+    const win = new THREE.Mesh(new THREE.BoxGeometry(5.4, 1.5, 0.14), glassDark);
+    win.position.set(AXIS_X + dx, 2.1, 219.85); g.add(win);
   });
-  const beam = new THREE.Mesh(new THREE.BoxGeometry(17.5, 1.0, 1.6), flatMat(0x6e7885, 0.85));
-  beam.position.set(8, 6.1, 105.5); beam.castShadow = true; g.add(beam);
-  /* 门卫房 */
-  const guard = new THREE.Mesh(new THREE.BoxGeometry(5.2, 3.2, 4.2), flatMat(0xf0ece2, 0.9));
-  guard.position.set(-1.5, 1.6, 108.5); guard.castShadow = true; g.add(guard);
-  const guardRoof = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.4, 5.0), flatMat(0x6e7885, 0.9));
-  guardRoof.position.set(-1.5, 3.4, 108.5); g.add(guardRoof);
+  /* 入口车道铺装 */
+  const drive = new THREE.Mesh(new THREE.BoxGeometry(30, 0.14, 24), flatMat(0xdddad0, 0.9));
+  drive.position.set(AXIS_X, 0.14, 214); drive.receiveShadow = true; g.add(drive);
+  site.add(g);
+}
+
+/* 4) 连廊：相邻平行楼之间的风雨廊（柱 + 低栏 + 平顶） */
+function nearestOnPolys(pa, pb){
+  let best = null;
+  for (let i = 0; i < pa.length; i++){
+    const p1 = pa[i], p2 = pa[(i + 1) % pa.length];
+    for (let j = 0; j < pb.length; j++){
+      const q1 = pb[j], q2 = pb[(j + 1) % pb.length];
+      for (let s = 0; s <= 24; s++){
+        const t = s / 24;
+        const px = p1[0] + (p2[0] - p1[0]) * t, pz = p1[1] + (p2[1] - p1[1]) * t;
+        for (let k = 0; k <= 24; k++){
+          const u = k / 24;
+          const qx = q1[0] + (q2[0] - q1[0]) * u, qz = q1[1] + (q2[1] - q1[1]) * u;
+          const d = Math.hypot(px - qx, pz - qz);
+          if (!best || d < best.d) best = { d, px, pz, qx, qz };
+        }
+      }
+    }
+  }
+  return best;
+}
+function buildLink(ia, ib, W){
+  const A = BUILDINGS[ia], B = BUILDINGS[ib];
+  if (!A || !B) return;
+  const cp = nearestOnPolys(A.pts, B.pts);
+  const ang = Math.atan2(cp.qz - cp.pz, cp.qx - cp.px);
+  const len = cp.d + 4.2;
+  const g = new THREE.Group();
+  g.position.set((cp.px + cp.qx) / 2, 0, (cp.pz + cp.qz) / 2);
+  g.rotation.y = -ang;
+  /* 廊板 */
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(len, 0.36, W), corniceMat);
+  deck.position.y = 4.32; deck.castShadow = true; deck.receiveShadow = true; g.add(deck);
+  /* 平顶 */
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(len, 0.34, W + 1.1), corniceMat);
+  roof.position.y = 6.75; roof.castShadow = true; roof.receiveShadow = true; g.add(roof);
+  /* 两侧低栏 */
+  [-1, 1].forEach(s => {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(len, 1.05, 0.2), corniceMat);
+    rail.position.set(0, 5.0, s * (W / 2 - 0.1)); rail.castShadow = true; g.add(rail);
+  });
+  /* 柱列 */
+  const n = Math.max(2, Math.round(len / 4.6));
+  for (let k = 0; k <= n; k++){
+    const px = -len / 2 + len * k / n;
+    [-1, 1].forEach(s => {
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.5, 4.4, 0.5), corniceMat);
+      col.position.set(px, 2.2, s * (W / 2 - 0.3));
+      col.castShadow = true; g.add(col);
+    });
+  }
   site.add(g);
 }
 buildCourts();
 buildParking();
+buildPlaza();
 buildGate();
+buildLink(2, 22, 4.0);
+buildLink(8, 11, 4.0);
+buildLink(5, 14, 4.0);
 
 /* 4) 田径场：立体跑道（8 道）+ 内场 + 看台 */
 function stadiumPath(R, S, asShape){
@@ -912,7 +1023,7 @@ function stadiumOutline(R, S, n){
 }
 function buildTrack(){
   const g = new THREE.Group();
-  g.position.set(88, 0, 26);
+  g.position.set(136.3, 0, 40.3);
   g.rotation.y = -0.68;
   const R = 44, S = 62, RW = 10, Ri = R - RW;
   /* 跑道环 */
@@ -971,7 +1082,7 @@ buildTrack();
 
 /* 5) 校园围墙 */
 function buildWall(){
-  const HH = 2.4, T = 0.45, B = 145, BE = 148;
+  const HH = 2.4, T = 0.45, B = 225, BE = 229;
   const wm = flatMat(0xdcd6c7, 0.95), cm = flatMat(0x6e7885, 0.9);
   const seg = (x0, z0, x1, z1) => {
     const len = Math.hypot(x1 - x0, z1 - z0);
@@ -991,26 +1102,27 @@ function buildWall(){
       pc.position.set(px2, HH + 0.79, pz2); site.add(pc);
     }
   };
-  seg(-B, -B, -17, -B); seg(17, -B, BE, -B);          /* 北侧留主入口 */
-  seg(-B, B, -15, B); seg(5, B, BE, B);              /* 南侧留南门 */
+  seg(-B, -B, -26, -B); seg(26, -B, BE, -B);          /* 北侧留主入口 */
+  seg(-B, B, -39, B); seg(3, B, BE, B);              /* 南侧留南门（中轴） */
   seg(-B, -B, -B, B);                                /* 西侧 */
-  seg(BE, -B, BE, 112); seg(BE, 128, BE, B);         /* 东侧（河道处留口） */
+  seg(BE, -B, BE, 173); seg(BE, 199, BE, B);         /* 东侧（河道处留口） */
 }
 buildWall();
 
 /* 主要设施标注（坐标由参考图蓝色文字胶囊真实 bbox 换算，与俯视图零偏差对齐） */
 [
-  ['宿舍楼', -126.2, -125.0, CAT.live.color],
-  ['宿舍楼',  102.7,  -92.2, CAT.live.color],
-  ['教学楼',  -89.0,  -75.7, CAT.teach.color],
-  ['商业综合体', 73.1, -34.8, CAT.live.color],
-  ['学生食堂', 68.4,   -8.4, CAT.live.color],
-  ['综合楼',  -77.1,   56.3, CAT.admin.color],
-  ['实训馆',   31.3,   58.3, CAT.teach.color],
-  ['停车场',   -5.5,   91.9, CAT.live.color],
-  ['河道',     71.6,  107.9, '#5aa9e6'],
+  ['宿舍楼', -195.5, -193.6, CAT.live.color],
+  ['宿舍楼',  159.1, -142.8, CAT.live.color],
+  ['教学楼', -137.8, -117.3, CAT.teach.color],
+  ['商业综合体', 113.2, -53.9, CAT.live.color],
+  ['学生食堂', 106.0,  -13.0, CAT.live.color],
+  ['综合楼', -119.4,   87.2, CAT.admin.color],
+  ['实训馆',   48.5,   90.3, CAT.teach.color],
+  ['停车场',   -8.5,  142.4, CAT.live.color],
+  ['河道',    110.9,  167.1, '#5aa9e6'],
   ['图书馆',  -14.5,   20.0, CAT.cult.color],
-  ['田径场',  100.9,   19.1, CAT.sport.color]
+  ['礼仪广场', -18.0, 188.0, CAT.admin.color],
+  ['田径场',  136.3,   40.3, CAT.sport.color]
 ].forEach(([t, x, z, c]) => addLabel(x, z, 9, t, c));
 
 /* 田径场：可点选透明面 + 信息 */
@@ -1029,7 +1141,7 @@ buildWall();
 }
 
 /* 夜灯重新定位到主要建筑 */
-const nightSpots = [[LC.x, LC.z], [64, -92], [-92, -78], [-104, 62], [73, -20], [31, 58], [-20, -100], [101, 19]];
+const nightSpots = [[LC.x, LC.z], [99, -142], [-142, -121], [-161, 96], [113, -31], [48, 90], [-31, -155], [156, 29]];
 nightSpots.forEach((p, i) => { if (nightLights[i]) nightLights[i].position.set(p[0], 16, p[1]); });
 
 /* =========================================================
@@ -1075,11 +1187,11 @@ function buildLamps(){
   lampMats.push(bulbMat);
 
   const spots = [];
-  for (let x = -140; x <= 140; x += 46){ spots.push([x, -142], [x, 142]); }
-  for (let z = -132; z <= 136; z += 46){ spots.push([-142, z], [142, z]); }
+  for (let x = -216; x <= 216; x += 71){ spots.push([x, -218], [x, 218]); }
+  for (let z = -204; z <= 210; z += 71){ spots.push([-218, z], [218, z]); }
   for (let i = 0; i < 8; i++){
     const a = i / 8 * Math.PI * 2;
-    spots.push([LC.x + Math.cos(a) * 62, LC.z + Math.sin(a) * 62]);
+    spots.push([LC.x + Math.cos(a) * 96, LC.z + Math.sin(a) * 96]);
   }
   spots.forEach(([x, z]) => {
     const pole = new THREE.Mesh(poleGeo, poleMat);
@@ -1189,11 +1301,11 @@ renderer.domElement.addEventListener('pointermove', e => {
 
 /* --- 视角飞行 --- */
 const VIEWS = {
-  overview: { pos: [190, 260, 340], target: [-6, 0, 8] },
-  teach:    { pos: [-6, 128, 74], target: [-92, 6, -78] },
-  live:     { pos: [12, 120, -8], target: [64, 8, -92] },
-  sport:    { pos: [-28, 132, 158], target: [101, 4, 19] },
-  library:  { pos: [-19, 104, 108], target: [-19, 12, -14] }
+  overview: { pos: [266, 364, 476], target: [-9, 0, 12] },
+  teach:    { pos: [-8, 178, 104], target: [-129, 8, -109] },
+  live:     { pos: [17, 168, -11], target: [90, 11, -129] },
+  sport:    { pos: [-39, 185, 221], target: [136, 4, 40] },
+  library:  { pos: [-27, 146, 151], target: [-27, 17, -20] }
 };
 let flight = null;
 function flyTo(pos, target, dur = 1300){
@@ -1331,7 +1443,7 @@ function topView(){
   flight = null;
   controls.autoRotate = false;
   camera.up.set(0, 0, -1);
-  camera.position.set(0, 620, 0.01);
+  camera.position.set(0, 860, 0.01);
   controls.target.set(0, 0, 0);
   controls.update();
 }
