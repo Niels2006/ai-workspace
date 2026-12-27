@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MARK LX — POWERED EXOSUIT</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="viewport">
+  <div class="stage" id="stage">
+
+    <!-- ============ 背景层 ============ -->
+    <div class="bg-base"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-vignette"></div>
+    <div class="scanlines"></div>
+    <div class="bg-grain"></div>
+
+    <!-- ============ 中心装甲 ============ -->
+    <div class="suit" id="suit">
+      <div class="suit-aura"></div>
+      <div class="suit-3d" id="suit3d">
+        <svg id="suitSvg" viewBox="0 0 600 1000" preserveAspectRatio="xMidYMid meet" aria-label="Mark LX exosuit">
+          <defs>
+            <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#0e0d0c"/>
+              <stop offset=".14" stop-color="#453b32"/>
+              <stop offset=".3" stop-color="#7a6753"/>
+              <stop offset=".44" stop-color="#3a322a"/>
+              <stop offset=".5" stop-color="#241f1b"/>
+              <stop offset=".62" stop-color="#4a3f34"/>
+              <stop offset=".78" stop-color="#6d5b49"/>
+              <stop offset=".9" stop-color="#332b24"/>
+              <stop offset="1" stop-color="#0f0e0d"/>
+            </linearGradient>
+            <linearGradient id="metal2" x1=".1" y1="0" x2=".9" y2="1">
+              <stop offset="0" stop-color="#7b6957"/>
+              <stop offset=".38" stop-color="#322b24"/>
+              <stop offset=".62" stop-color="#1b1815"/>
+              <stop offset="1" stop-color="#55483b"/>
+            </linearGradient>
+            <linearGradient id="metal3" x1=".05" y1="0" x2=".95" y2="1">
+              <stop offset="0" stop-color="#8a7561"/>
+              <stop offset=".34" stop-color="#3a322a"/>
+              <stop offset=".62" stop-color="#211d19"/>
+              <stop offset="1" stop-color="#5f5142"/>
+            </linearGradient>
+            <linearGradient id="copper" x1="0" y1="0" x2=".6" y2="1">
+              <stop offset="0" stop-color="#ffd9a8"/>
+              <stop offset=".32" stop-color="#ff8b28"/>
+              <stop offset=".7" stop-color="#d4571a"/>
+              <stop offset="1" stop-color="#7a2f0b"/>
+            </linearGradient>
+            <linearGradient id="gloss" x1="0" y1="0" x2=".7" y2="1">
+              <stop offset="0" stop-color="#ffffff" stop-opacity=".4"/>
+              <stop offset=".5" stop-color="#ffffff" stop-opacity=".06"/>
+              <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="reactorGlow" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#fffaf0" stop-opacity=".98"/>
+              <stop offset=".26" stop-color="#ffd7a0" stop-opacity=".9"/>
+              <stop offset=".55" stop-color="#ff8b28" stop-opacity=".5"/>
+              <stop offset="1" stop-color="#ff5a00" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="reactorCore" cx=".5" cy=".42" r=".62">
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset=".4" stop-color="#fff0d2"/>
+              <stop offset=".78" stop-color="#ffb35e"/>
+              <stop offset="1" stop-color="#ff7a12"/>
+            </radialGradient>
+            <radialGradient id="wash" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#ff9a4a" stop-opacity=".55"/>
+              <stop offset="1" stop-color="#ff7a20" stop-opacity="0"/>
+            </radialGradient>
+            <pattern id="mesh" width="9" height="9" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1" fill="#ff9a4a" opacity=".4"/>
+              <circle cx="6.5" cy="6.5" r=".8" fill="#ff9a4a" opacity=".22"/>
+            </pattern>
+            <pattern id="grid" width="17" height="17" patternUnits="userSpaceOnUse">
+              <path d="M17 0H0V17" fill="none" stroke="#ff8f3c" stroke-width=".5" opacity=".18"/>
+            </pattern>
+            <filter id="glowSm" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="2.2" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="glowBig" x="-70%" y="-70%" width="240%" height="240%">
+              <feGaussianBlur stdDeviation="12" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <linearGradient id="fadeGrad" x1="0" y1=".82" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset="1" stop-color="#000000"/>
+            </linearGradient>
+            <mask id="fadeBottom">
+              <rect x="0" y="0" width="600" height="1000" fill="url(#fadeGrad)"/>
+            </mask>
+            <clipPath id="bodyClip">
+              <path d="M300 262C262 262 228 270 204 284C182 296 168 316 164 344L160 396C160 432 166 466 174 498C182 532 188 566 192 600C196 636 200 668 204 700L208 730C214 762 220 794 224 826L228 866C232 894 236 924 238 954L240 1000H360L362 954C364 924 368 894 372 866L376 826C380 794 386 762 392 730L396 700C400 668 404 636 408 600C412 566 418 532 426 498C434 466 440 432 440 396L436 344C432 316 418 296 396 284C372 270 338 262 300 262Z"/>
+            </clipPath>
+          </defs>
+
+          <!-- 环境光 -->
+          <g mask="url(#fadeBottom)">
+          <ellipse class="aura" cx="300" cy="520" rx="265" ry="400" fill="url(#reactorGlow)" opacity=".12"/>
+
+          <!-- ============ 手臂 ============ -->
+          <g class="armL">
+            <path d="M210 330C176 340 146 358 126 384C108 408 98 438 100 470L104 552C106 584 112 610 120 632L178 632C170 604 166 574 166 546L168 468C170 432 164 396 154 370Z" fill="url(#metal)" stroke="url(#copper)" stroke-width="1.8"/>
+            <path d="M164 364C140 386 128 416 128 448L130 540C132 574 136 602 144 628" fill="none" stroke="#ff9a4a" stroke-width="1" opacity=".55"/>
+            <path d="M104 490C120 484 140 484 156 490M106 556C122 550 142 550 158 556" fill="none" stroke="#ffb066" stroke-width=".8" opacity=".45"/>
+            <path d="M118 636H180L184 704H114Z" fill="url(#metal2)" stroke="#ff8b3a" stroke-width="1.3"/>
+            <path d="M118 652H182M117 668H183M116 684H184" stroke="#ff9a4a" stroke-width=".8" opacity=".5"/>
+            <path d="M120 708C106 748 98 794 100 842L104 930L114 1000H196L200 924C202 876 200 828 194 786L182 708Z" fill="url(#metal2)" stroke="url(#copper)" stroke-width="1.9"/>
+            <path d="M128 730C118 768 114 812 116 856" fill="none" stroke="#ff9a4a" stroke-width=".9" opacity=".5"/>
+            <path d="M104 884C124 878 150 878 176 884" fill="none" stroke="#ffb066" stroke-width=".75" opacity=".4"/>
+            <path d="M110 944H184" stroke="#ffb066" stroke-width=".9" opacity=".5"/>
+            <rect x="126" y="816" width="16" height="76" rx="3" fill="#ffb066" opacity=".9" filter="url(#glowSm)"/>
+            <rect x="129" y="823" width="10" height="62" rx="2" fill="#fff3e0" opacity=".85"/>
+            <path d="M140 340C128 356 118 378 116 402" fill="none" stroke="#fff1dd" stroke-width="9" opacity=".14" stroke-linecap="round"/>
+          </g>
+          <g class="armR">
+            <path d="M390 330C424 340 454 358 474 384C492 408 502 438 500 470L496 552C494 584 488 610 480 632L422 632C430 604 434 574 434 546L432 468C430 432 436 396 446 370Z" fill="url(#metal)" stroke="url(#copper)" stroke-width="1.8"/>
+            <path d="M436 364C460 386 472 416 472 448L470 540C468 574 464 602 456 628" fill="none" stroke="#ff9a4a" stroke-width="1" opacity=".55"/>
+            <path d="M496 490C480 484 460 484 444 490M494 556C478 550 458 550 442 556" fill="none" stroke="#ffb066" stroke-width=".8" opacity=".45"/>
+            <path d="M482 636H420L416 704H486Z" fill="url(#metal2)" stroke="#ff8b3a" stroke-width="1.3"/>
+            <path d="M482 652H418M483 668H417M484 684H416" stroke="#ff9a4a" stroke-width=".8" opacity=".5"/>
+            <path d="M480 708C494 748 502 794 500 842L496 930L486 1000H404L400 924C398 876 400 828 406 786L418 708Z" fill="url(#metal2)" stroke="url(#copper)" stroke-width="1.9"/>
+            <path d="M472 730C482 768 486 812 484 856" fill="none" stroke="#ff9a4a" stroke-width=".9" opacity=".5"/>
+            <path d="M496 884C476 878 450 878 424 884" fill="none" stroke="#ffb066" stroke-width=".75" opacity=".4"/>
+            <path d="M490 944H416" stroke="#ffb066" stroke-width=".9" opacity=".5"/>
+            <rect x="458" y="816" width="16" height="76" rx="3" fill="#ffb066" opacity=".9" filter="url(#glowSm)"/>
+            <rect x="461" y="823" width="10" height="62" rx="2" fill="#fff3e0" opacity=".85"/>
+            <path d="M460 340C472 356 482 378 484 402" fill="none" stroke="#fff1dd" stroke-width="9" opacity=".1" stroke-linecap="round"/>
+          </g>
+
+          <!-- ============ 躯干 ============ -->
+          <path class="torso" d="M300 262C262 262 228 270 204 284C182 296 168 316 164 344L160 396C160 432 166 466 174 498C182 532 188 566 192 600C196 636 200 668 204 700L208 730C214 762 220 794 224 826L228 866C232 894 236 924 238 954L240 1000H360L362 954C364 924 368 894 372 866L376 826C380 794 386 762 392 730L396 700C400 668 404 636 408 600C412 566 418 532 426 498C434 466 440 432 440 396L436 344C432 316 418 296 396 284C372 270 338 262 300 262Z" fill="url(#metal)" stroke="url(#copper)" stroke-width="2.2"/>
+
+          <!-- 内衬点阵 + 网格 -->
+          <g clip-path="url(#bodyClip)">
+            <rect x="155" y="255" width="290" height="750" fill="url(#mesh)" opacity=".32"/>
+            <rect x="155" y="255" width="290" height="750" fill="url(#grid)" opacity=".45"/>
+            <ellipse cx="235" cy="360" rx="150" ry="200" fill="#e8d6bc" opacity=".12" style="mix-blend-mode:screen"/>
+            <ellipse cx="245" cy="400" rx="120" ry="220" fill="url(#wash)" opacity=".28" style="mix-blend-mode:screen"/>
+            <g stroke="#ff9a4a" stroke-width=".7" opacity=".35" fill="none">
+              <path d="M190 330C206 316 224 306 244 300M410 330C394 316 376 306 356 300"/>
+              <path d="M196 560C190 594 190 628 194 660M404 560C410 594 410 628 406 660"/>
+              <path d="M214 700C210 730 210 760 214 790M386 700C390 730 390 760 386 790"/>
+            </g>
+          </g>
+
+          <!-- 领甲 -->
+          <g filter="url(#glowSm)">
+            <path d="M228 264C258 280 342 280 372 264L392 302C352 318 248 318 208 302Z" fill="url(#metal3)" stroke="#ff8b3a" stroke-width="1.3"/>
+            <path d="M212 300C252 314 348 314 388 300" fill="none" stroke="#ffb066" stroke-width=".8" opacity=".55"/>
+          </g>
+
+          <!-- 胸甲 -->
+          <g id="part-chest" class="part">
+            <g filter="url(#glowSm)">
+              <path d="M294 306L238 314C212 320 196 342 198 372C200 404 216 430 242 442L294 458Z" fill="url(#metal3)" stroke="#ff8b3a" stroke-width="1.8"/>
+              <path d="M306 306L362 314C388 320 404 342 402 372C400 404 384 430 358 442L306 458Z" fill="url(#metal3)" stroke="#ff8b3a" stroke-width="1.8"/>
+              <path d="M294 480L244 486C236 506 236 526 244 542L294 550Z" fill="url(#metal3)" stroke="#ff8b3a" stroke-width="1.5"/>
+              <path d="M306 480L356 486C364 506 364 526 356 542L306 550Z" fill="url(#metal3)" stroke="#ff8b3a" stroke-width="1.5"/>
+              <path d="M294 554L242 560C234 582 234 602 242 618L294 626Z" fill="url(#metal3)" stroke="#ff8b3a" stroke-width="1.4"/>
+              <path d="M306 554L358 560C366 582 366 602 358 618L306 626Z" fill="url(#metal3)" stroke="#ff8b3a" stroke-width="1.4"/>
+              <path d="M294 630L242 636C234 658 234 678 242 694L294 702Z" fill="url(#metal3)" stroke="#ff8b3a" stroke-width="1.3"/>
+              <path d="M306 630L358 636C366 658 366 678 358 694L306 702Z" fill="url(#metal3)" stroke="#ff8b3a" stroke-width="1.3"/>
+              <path d="M294 706L246 712C238 730 238 748 246 762L294 770Z" fill="url(#metal3)" stroke="#ff8b3a" stroke-width="1.3"/>
+              <path d="M306 706L354 712C362 730 362 748 354 762L306 770Z" fill="url(#metal3)" stroke="#ff8b3a" stroke-width="1.3"/>
+            </g>
+            <path d="M290 310C262 318 240 338 232 364C226 386 228 414 240 436" fill="none" stroke="#ffb066" stroke-width="1" opacity=".6"/>
+            <path d="M310 310C338 318 360 338 368 364C374 386 372 414 360 436" fill="none" stroke="#ffb066" stroke-width="1" opacity=".6"/>
+            <path d="M250 330C232 348 224 372 228 396" fill="none" stroke="#fff1dd" stroke-width="10" opacity=".18" stroke-linecap="round"/>
+            <path d="M350 330C368 348 376 372 372 396" fill="none" stroke="#fff1dd" stroke-width="10" opacity=".13" stroke-linecap="round"/>
+            <g stroke="#ff9a4a" stroke-width="1.5" opacity=".5">
+              <path d="M210 380H224M210 390H224M210 400H224"/>
+              <path d="M390 380H376M390 390H376M390 400H376"/>
+            </g>
+            <path d="M292 310V456M308 310V456" stroke="#ff9a4a" stroke-width="1" opacity=".55"/>
+            <path d="M292 474V772M308 474V772" stroke="#ff9a4a" stroke-width=".9" opacity=".4"/>
+            <g stroke="#ffb066" stroke-width=".6" opacity=".32">
+              <path d="M246 512H286M314 512H354M244 568H286M314 568H356M242 624H286M314 624H358M240 680H286M314 680H358M238 736H286M314 736H362"/>
+            </g>
+            <path d="M220 500C210 534 210 570 214 604L222 660C226 690 228 712 232 732" fill="none" stroke="#ff8b3a" stroke-width="1.1" opacity=".55"/>
+            <path d="M380 500C390 534 390 570 386 604L378 660C374 690 372 712 368 732" fill="none" stroke="#ff8b3a" stroke-width="1.1" opacity=".55"/>
+            <g fill="#ffcf9a" opacity=".75">
+              <circle cx="232" cy="300" r="1.8"/><circle cx="368" cy="300" r="1.8"/>
+              <circle cx="204" cy="458" r="1.6"/><circle cx="396" cy="458" r="1.6"/>
+              <circle cx="216" cy="476" r="1.4"/><circle cx="384" cy="476" r="1.4"/>
+              <circle cx="226" cy="780" r="1.6"/><circle cx="374" cy="780" r="1.6"/>
+            </g>
+          </g>
+
+          <!-- 方舟反应堆 -->
+          <g id="reactor">
+            <circle cx="300" cy="456" r="84" fill="url(#reactorGlow)" opacity=".92" filter="url(#glowBig)"/>
+            <circle cx="300" cy="456" r="42" fill="#0b0a0a" stroke="url(#copper)" stroke-width="2.6"/>
+            <circle cx="300" cy="456" r="35" fill="none" stroke="#ff9a4a" stroke-width="1" opacity=".8"/>
+            <g class="spokes" stroke="#ffb066" stroke-width="2" opacity=".9">
+              <path d="M300 416V429M300 483V496M260 456H273M327 456H340M272 428L282 438M318 474L328 484M328 428L318 438M282 474L272 484"/>
+            </g>
+            <circle cx="300" cy="456" r="22" fill="url(#reactorCore)" filter="url(#glowSm)"/>
+            <circle cx="300" cy="456" r="22" fill="none" stroke="#fff6e6" stroke-width="1.3" opacity=".95"/>
+            <circle cx="300" cy="456" r="8" fill="#ffffff" opacity=".95"/>
+            <circle cx="300" cy="456" r="45" fill="none" stroke="#ffd7ac" stroke-width=".6" opacity=".4"/>
+          </g>
+
+          <!-- 反应堆溢光 -->
+          <g style="mix-blend-mode:screen" opacity=".7">
+            <ellipse cx="300" cy="430" rx="130" ry="86" fill="url(#wash)"/>
+            <ellipse cx="256" cy="352" rx="62" ry="44" fill="url(#wash)" opacity=".55"/>
+            <ellipse cx="344" cy="352" rx="62" ry="44" fill="url(#wash)" opacity=".55"/>
+            <ellipse cx="300" cy="580" rx="80" ry="120" fill="url(#wash)" opacity=".35"/>
+          </g>
+
+          <!-- 地面反光 -->
+          <ellipse cx="300" cy="992" rx="170" ry="22" fill="url(#wash)" opacity=".22" style="mix-blend-mode:screen"/>
+
+          <!-- 腰带 / 髋甲 -->
+          <g filter="url(#glowSm)">
+            <path d="M232 772L300 758L368 772L374 812L300 832L226 812Z" fill="url(#metal2)" stroke="#ff8b3a" stroke-width="1.6"/>
+            <path d="M234 786L300 774L366 786" fill="none" stroke="#ffb066" stroke-width=".9" opacity=".7"/>
+            <path d="M300 834L272 860L280 928L300 1000L320 928L328 860Z" fill="url(#metal3)" stroke="#ff8b3a" stroke-width="1.5"/>
+            <path d="M300 850V990" stroke="#ff9a4a" stroke-width=".8" opacity=".5"/>
+            <path d="M228 860C220 900 218 950 222 1000H278L272 880Z" fill="url(#metal)" stroke="#c9551a" stroke-width="1.3"/>
+            <path d="M372 860C380 900 382 950 378 1000H322L328 880Z" fill="url(#metal)" stroke="#c9551a" stroke-width="1.3"/>
+            <path d="M236 884C228 918 226 956 230 994" fill="none" stroke="#ff9a4a" stroke-width=".9" opacity=".45"/>
+            <path d="M364 884C372 918 374 956 370 994" fill="none" stroke="#ff9a4a" stroke-width=".9" opacity=".45"/>
+            <path d="M228 810C220 834 218 858 222 880" fill="none" stroke="#ff8b3a" stroke-width="1" opacity=".6"/>
+            <path d="M372 810C380 834 382 858 378 880" fill="none" stroke="#ff8b3a" stroke-width="1" opacity=".6"/>
+            <path d="M300 640V752" stroke="#ff9a4a" stroke-width=".9" opacity=".35"/>
+          </g>
+
+          <!-- ============ 左肩 ============ -->
+          <g id="part-shoulder-l" class="part">
+            <g filter="url(#glowSm)">
+              <path d="M236 268C196 276 158 294 128 322C98 350 80 388 80 428C80 464 94 494 118 516L170 550L200 500C184 460 182 420 194 384C206 348 224 316 252 296Z" fill="url(#metal)" stroke="#ff8b3a" stroke-width="2"/>
+              <path d="M238 264C198 272 162 290 136 316L156 342C178 318 206 300 242 290Z" fill="url(#metal3)" stroke="#ffb066" stroke-width="1.1"/>
+              <path d="M208 330C182 350 166 380 162 412C158 444 168 474 188 498L202 470C190 448 186 422 192 398C198 374 212 356 230 344Z" fill="url(#metal2)" stroke="#ff9a4a" stroke-width="1.1"/>
+              <path d="M158 434C158 460 168 486 186 506" fill="none" stroke="#ff8b3a" stroke-width="1" opacity=".6"/>
+              <path d="M112 396C108 424 114 452 130 478" fill="none" stroke="#ffb066" stroke-width="1" opacity=".4"/>
+            </g>
+            <path d="M128 322C98 350 80 388 80 428C80 464 94 494 118 516" fill="none" stroke="#ffd7ae" stroke-width="1.8" opacity=".8"/>
+            <path d="M186 350C170 378 166 408 174 436" fill="none" stroke="#fff1dd" stroke-width="13" opacity=".18" stroke-linecap="round"/>
+            <path d="M96 402C90 428 94 454 108 478" fill="none" stroke="#fff1dd" stroke-width="8" opacity=".1" stroke-linecap="round"/>
+            <circle cx="198" cy="474" r="10" fill="#141110" stroke="#ff9a4a" stroke-width="1.5"/>
+            <circle cx="198" cy="474" r="3.5" fill="#ffb066" opacity=".85"/>
+            <circle cx="198" cy="474" r="6.5" fill="none" stroke="#ffb066" stroke-width=".7" opacity=".5"/>
+          </g>
+
+          <!-- ============ 右肩 ============ -->
+          <g id="part-shoulder-r" class="part">
+            <g filter="url(#glowSm)">
+              <path d="M364 268C404 276 442 294 472 322C502 350 520 388 520 428C520 464 506 494 482 516L430 550L400 500C416 460 418 420 406 384C394 348 376 316 348 296Z" fill="url(#metal)" stroke="#ff8b3a" stroke-width="2"/>
+              <path d="M362 264C402 272 438 290 464 316L444 342C422 318 394 300 358 290Z" fill="url(#metal3)" stroke="#ffb066" stroke-width="1.1"/>
+              <path d="M392 330C418 350 434 380 438 412C442 444 432 474 412 498L398 470C410 448 414 422 408 398C402 374 388 356 370 344Z" fill="url(#metal2)" stroke="#ff9a4a" stroke-width="1.1"/>
+              <path d="M442 434C442 460 432 486 414 506" fill="none" stroke="#ff8b3a" stroke-width="1" opacity=".6"/>
+              <path d="M488 396C492 424 486 452 470 478" fill="none" stroke="#ffb066" stroke-width="1" opacity=".4"/>
+            </g>
+            <path d="M472 322C502 350 520 388 520 428C520 464 506 494 482 516" fill="none" stroke="#ffb066" stroke-width="1.5" opacity=".55"/>
+            <path d="M414 350C430 378 434 408 426 436" fill="none" stroke="#fff1dd" stroke-width="13" opacity=".12" stroke-linecap="round"/>
+            <path d="M504 402C510 428 506 454 492 478" fill="none" stroke="#fff1dd" stroke-width="8" opacity=".08" stroke-linecap="round"/>
+            <circle cx="402" cy="474" r="10" fill="#141110" stroke="#ff9a4a" stroke-width="1.5"/>
+            <circle cx="402" cy="474" r="3.5" fill="#ffb066" opacity=".85"/>
+            <circle cx="402" cy="474" r="6.5" fill="none" stroke="#ffb066" stroke-width=".7" opacity=".5"/>
+          </g>
+
+          <!-- ============ 颈部 ============ -->
+          <path d="M268 200L268 276C268 288 280 294 300 294C320 294 332 288 332 276L332 200Z" fill="#0d0c0d" stroke="#a94c17" stroke-width="1.1"/>
+          <g stroke="#ff8b3a" stroke-width=".7" opacity=".4">
+            <path d="M270 214H330M270 230H330M270 246H330M270 262H330"/>
+          </g>
+
+          <!-- ============ 头盔 ============ -->
+          <g id="part-faceplate" class="part">
+            <g transform="translate(300 46) scale(.72 .8) translate(-300 -46)">
+            <path d="M300 46C348 46 380 72 388 112C395 148 393 178 383 200L367 228C355 248 332 256 300 256C268 256 245 248 233 228L217 200C207 178 205 148 212 112C220 72 252 46 300 46Z" fill="url(#metal)" stroke="url(#copper)" stroke-width="3.2"/>
+            <path d="M212 118C220 78 248 52 288 48" fill="none" stroke="#ffe0b8" stroke-width="2" opacity=".55"/>
+            <!-- 头冠 -->
+            <path d="M296 54L300 42L304 54L303 118L300 124L297 118Z" fill="url(#metal3)" stroke="#ff8b3a" stroke-width="1.5"/>
+            <path d="M300 50V120" stroke="#ffcf9a" stroke-width=".8" opacity=".5"/>
+            <path d="M304 54C330 58 354 74 368 96L346 108C334 84 320 64 302 58Z" fill="url(#metal3)" stroke="#ff8b3a" stroke-width="1.2"/>
+            <path d="M296 54C270 58 246 74 232 96L254 108C266 84 280 64 298 58Z" fill="url(#metal3)" stroke="#ff8b3a" stroke-width="1.2"/>
+            <!-- 太阳穴甲 -->
+            <path d="M212 116C207 146 209 174 217 196L231 212C227 181 227 150 233 122Z" fill="url(#metal2)" stroke="#ff8b3a" stroke-width="1.1"/>
+            <path d="M388 116C393 146 391 174 383 196L369 212C373 181 373 150 367 122Z" fill="url(#metal2)" stroke="#ff8b3a" stroke-width="1.1"/>
+            <rect x="221" y="140" width="10" height="24" rx="2" fill="#151211" stroke="#ff9a4a" stroke-width="1"/>
+            <rect x="369" y="140" width="10" height="24" rx="2" fill="#151211" stroke="#ff9a4a" stroke-width="1"/>
+            <!-- 面罩 -->
+            <path d="M300 64C270 68 250 88 244 114C239 138 241 162 248 184L256 212C268 234 332 234 344 212L352 184C359 162 361 138 356 114C350 88 330 68 300 64Z" fill="url(#metal2)" stroke="#ff8b3a" stroke-width="2"/>
+            <path d="M300 70C278 74 262 92 256 116C252 136 254 156 260 174" fill="none" stroke="#fff1dd" stroke-width="12" opacity=".16" stroke-linecap="round"/>
+            <!-- 眉线 -->
+            <path d="M250 140C272 128 328 128 350 140" fill="none" stroke="#ff9a4a" stroke-width="2.2"/>
+            <path d="M252 146C274 134 326 134 348 146" fill="none" stroke="#ffd9a8" stroke-width=".7" opacity=".3"/>
+            <!-- 眼 -->
+            <path class="eye" d="M256 152L290 144L293 162L260 168Z" fill="#ffe2b8"/>
+            <path class="eye" d="M344 152L310 144L307 162L340 168Z" fill="#ffe2b8"/>
+            <path d="M300 144V190" stroke="#ff8b3a" stroke-width=".9" opacity=".4"/>
+            <!-- 嘴 / 下巴 -->
+            <path d="M272 188H328L322 204H278Z" fill="#100e0d" stroke="#ff8b3a" stroke-width="1.2"/>
+            <path d="M284 196H316" stroke="#ffb066" stroke-width="1.4" opacity=".75"/>
+            <path d="M284 208H316L310 224H290Z" fill="url(#metal3)" stroke="#ff8b3a" stroke-width="1.1"/>
+            <path d="M252 168L272 182V198" stroke="#ff8b3a" stroke-width="1" fill="none" opacity=".85"/>
+            <path d="M348 168L328 182V198" stroke="#ff8b3a" stroke-width="1" fill="none" opacity=".85"/>
+            <path d="M246 206C254 228 268 242 284 250" stroke="#ff8b3a" stroke-width="1.1" fill="none"/>
+            <path d="M354 206C346 228 332 242 316 250" stroke="#ff8b3a" stroke-width="1.1" fill="none"/>
+            <path d="M246 216H254M346 216H354" stroke="#ffb066" stroke-width="1.5" opacity=".8"/>
+            <g class="eyeGlow" filter="url(#glowSm)" opacity=".5">
+              <ellipse cx="275" cy="156" rx="17" ry="6" fill="#ffb066" opacity=".4"/>
+              <ellipse cx="325" cy="156" rx="17" ry="6" fill="#ffb066" opacity=".4"/>
+            </g>
+            <path d="M218 124C226 86 252 58 286 48" fill="none" stroke="#fff1dd" stroke-width="10" opacity=".16" stroke-linecap="round"/>
+            <ellipse cx="266" cy="104" rx="14" ry="24" fill="#fff" opacity=".07" transform="rotate(-16 266 104)"/>
+            </g>
+          </g>
+
+          <!-- 扫描光 -->
+          <g clip-path="url(#bodyClip)">
+            <rect id="suitScan" x="155" y="280" width="290" height="2" fill="#ffd7ae" opacity=".35" filter="url(#glowSm)"/>
+          </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- 交互热点 -->
+      <button class="hotspot" data-part="faceplate" style="left:50%;top:13.5%" aria-label="inspect faceplate">
+        <span class="hs-ring"></span><span class="hs-dot"></span>
+      </button>
+      <button class="hotspot" data-part="chest" style="left:40%;top:41%" aria-label="inspect chest">
+        <span class="hs-ring"></span><span class="hs-dot"></span>
+      </button>
+      <button class="hotspot" data-part="shoulder-r" style="left:79%;top:31%" aria-label="inspect shoulder">
+        <span class="hs-ring"></span><span class="hs-dot"></span>
+      </button>
+
+      <!-- 高度标尺 -->
+      <div class="scale-bracket"><i></i><span>1.92 M</span></div>
+    </div>
+
+    <!-- ============ 左上角品牌 + 菜单 ============ -->
+    <div class="brand">
+      <h1>MARK LX</h1>
+      <div class="brand-sub">POWERED EXOSUIT</div>
+    </div>
+    <div class="brand-rule"></div>
+
+    <nav class="menu" id="menu">
+      <a class="active" data-menu="overview">OVERVIEW</a>
+      <a class="hot" data-menu="armor">ARMOR</a>
+      <a data-menu="power">POWER</a>
+      <a data-menu="systems">SYSTEMS</a>
+      <a data-menu="schematics">SCHEMATICS</a>
+    </nav>
+
+    <!-- ============ 装甲结构扫描 ============ -->
+    <section class="schematic">
+      <div class="dashed-frame"></div>
+      <div class="holo-ring"><i></i><i></i><i></i></div>
+      <svg class="holo-helmet" viewBox="0 0 240 260" aria-hidden="true">
+        <defs>
+          <linearGradient id="holoGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffd9a8" stop-opacity=".9"/>
+            <stop offset=".6" stop-color="#b95a1d" stop-opacity=".6"/>
+            <stop offset="1" stop-color="#ff8b3a" stop-opacity=".25"/>
+          </linearGradient>
+        </defs>
+        <path d="M120 18C176 18 204 56 209 112C213 154 208 192 192 216L170 242C150 256 90 256 70 242L48 216C32 192 27 154 31 112C36 56 64 18 120 18Z" fill="rgba(255,140,60,.05)" stroke="url(#holoGrad)" stroke-width="1.6"/>
+        <path d="M112 30L120 20L128 30L127 96L120 104L113 96Z" fill="none" stroke="#ff9a4a" stroke-width="1"/>
+        <path d="M120 40C98 44 80 62 73 90C68 112 70 138 76 160L84 196C104 212 136 212 156 196L164 160C170 138 172 112 167 90C160 62 142 44 120 40Z" fill="none" stroke="#ff8b3a" stroke-width="1.2" opacity=".8"/>
+        <path d="M78 120C100 110 140 110 162 120" fill="none" stroke="#ffb066" stroke-width="1.2"/>
+        <path d="M76 126C100 115 140 115 164 126" fill="none" stroke="#ff8b3a" stroke-width=".8" opacity=".6"/>
+        <path d="M84 136L106 130L108 146L87 151Z" fill="#ffb066" opacity=".85"/>
+        <path d="M156 136L134 130L132 146L153 151Z" fill="#ffb066" opacity=".85"/>
+        <path d="M120 132V172" stroke="#ff9a4a" stroke-width=".9" opacity=".6"/>
+        <path d="M98 178H142M100 186H140" stroke="#c9551a" stroke-width="1.2" opacity=".7"/>
+        <path d="M82 158L96 170V184M158 158L144 170V184" fill="none" stroke="#ff8b3a" stroke-width=".8" opacity=".6"/>
+        <path d="M60 92C68 62 92 40 120 34" fill="none" stroke="#ffd0a0" stroke-width="1.4" opacity=".5"/>
+        <g stroke="#ff8b3a" stroke-width=".5" opacity=".3">
+          <path d="M40 70H200M46 100H194M52 130H188M56 160H184M62 190H178M72 216H168"/>
+          <path d="M70 30V240M95 24V246M120 20V250M145 24V246M170 30V240"/>
+        </g>
+      </svg>
+      <div class="sn-col" id="snCol"></div>
+      <div class="scan-link"><i></i><b></b></div>
+      <div class="mat-lines">
+        <div>MAT: TITANIUM-GOLD ALLOY</div>
+        <div>LAYER: COMPOSITE CERAMIC</div>
+        <div>HAND: WEAVE MESH</div>
+        <div>HEAT DISSIPATION</div>
+        <div>IMPACT RESISTANCE <em>++</em></div>
+      </div>
+    </section>
+
+    <!-- 系统条 -->
+    <div class="sysbar">
+      <div class="segbar blue"><i style="width:62%"></i></div>
+      <span class="diamond"></span>
+      <span class="lock"></span>
+      <div class="sysbar-label">SYS X<br><b>v3.27</b></div>
+    </div>
+
+    <!-- 组件扫描 -->
+    <div class="comp-scan">
+      <span class="cs-label">COMPONENT SCAN</span>
+      <span class="cs-value" id="scanTarget">SN-03 / FACEPLATE</span>
+    </div>
+
+    <!-- 能源 / 组件 -->
+    <div class="power-row">
+      <div class="cell cell-e"><span>E</span></div>
+      <div class="cell-text">LP - 220</div>
+      <div class="chip chip-h4">H4</div>
+      <div class="chip chip-c3">C3</div>
+      <div class="chip chip-o2">O2</div>
+      <div class="cell-x">⊗</div>
+    </div>
+
+    <!-- FR-TRANS -->
+    <div class="fr-row"><span>FR - TRANS</span><div class="fr-bar"><i></i></div></div>
+    <div class="fr-row"><span>FR - TRANS</span><div class="fr-bar"><i style="width:74%"></i></div></div>
+
+    <!-- 主线圈 -->
+    <div class="systems-box">
+      <div class="systems-head"><span>MAIN COILS</span><b>OPERATIONAL</b><em>100%</em></div>
+      <div class="systems-row"><span>AUX SYSTEMS</span><b>ONLINE</b><em>100%</em></div>
+      <div class="systems-row"><span>WEAPON SYSTEMS</span><b>STANDBY</b><em>100%</em></div>
+    </div>
+
+    <!-- 子系统 -->
+    <div class="subsys">
+      <div class="xbox"><span></span></div>
+      <ul class="toggle-list">
+        <li class="on"><i></i>FLIGHT CONTROL<b>ONLINE</b></li>
+        <li class="on"><i></i>THRUSTER ARRAY<b>ONLINE</b></li>
+        <li class="on"><i></i>STABILIZATION<b>ONLINE</b></li>
+        <li class="on"><i></i>GYRO SYSTEM<b>ONLINE</b></li>
+        <li class="on"><i></i>ENVIRONMENTAL<b>ONLINE</b></li>
+      </ul>
+    </div>
+
+    <!-- 装配层 -->
+    <div class="assembly">
+      <span class="asm-label">EXPAND ASSEMBLY</span>
+      <button class="asm-chip" data-layer="faceplate"><b>1</b>FACEPLATE</button>
+      <button class="asm-chip" data-layer="shoulder-r"><b>2</b>R. SHOULDER</button>
+      <button class="asm-chip" data-layer="chest"><b>3</b>CHEST</button>
+    </div>
+
+    <!-- ============ 圆形仪表 ============ -->
+    <div class="gauge">
+      <svg id="compass" viewBox="0 0 200 200" aria-hidden="true"></svg>
+    </div>
+    <div class="readouts">
+      <div class="ro">
+        <div class="ro-label">CORE TEMP</div>
+        <div class="segbar red"><i style="width:72%"></i></div>
+        <div class="ro-value" id="coreTemp">342°C</div>
+      </div>
+      <div class="ro">
+        <div class="ro-label">EXO PRESSURE</div>
+        <div class="segbar red"><i style="width:58%"></i></div>
+        <div class="ro-value">1.02 ATM</div>
+      </div>
+      <div class="ro">
+        <div class="ro-label">STRUCTURAL INT.</div>
+        <div class="segbar red"><i style="width:100%"></i></div>
+        <div class="ro-value">100%</div>
+      </div>
+    </div>
+
+    <!-- ============ 模块 02 ============ -->
+    <div class="module02">
+      <div class="m02-label">02</div>
+      <svg viewBox="0 0 200 110" class="m02-svg" aria-hidden="true">
+        <rect x="8" y="22" width="46" height="66" rx="12" fill="none" stroke="rgba(200,215,230,.55)" stroke-width="1.3"/>
+        <rect x="146" y="22" width="46" height="66" rx="12" fill="none" stroke="rgba(200,215,230,.55)" stroke-width="1.3"/>
+        <rect x="76" y="18" width="48" height="48" fill="#274c70" stroke="#7fb2e5" stroke-width="1"/>
+        <g stroke="#9ec6ea" stroke-width=".7" opacity=".7">
+          <path d="M76 30H124M76 42H124M76 54H124M88 18V66M100 18V66M112 18V66"/>
+        </g>
+        <rect x="16" y="34" width="9" height="15" fill="#ff3b30"/>
+        <rect x="16" y="54" width="9" height="15" fill="#ff3b30"/>
+        <rect x="175" y="34" width="9" height="15" fill="#ff3b30"/>
+        <rect x="175" y="54" width="9" height="15" fill="#ff3b30"/>
+        <circle cx="8" cy="55" r="7" fill="none" stroke="rgba(220,230,240,.75)" stroke-width="1.2"/>
+        <circle cx="192" cy="55" r="7" fill="none" stroke="rgba(220,230,240,.75)" stroke-width="1.2"/>
+        <path d="M15 30H54V20H76M185 30H146V20H124" fill="none" stroke="rgba(200,215,230,.45)" stroke-width="1.2"/>
+        <path d="M54 80V92H146V80" fill="none" stroke="rgba(200,215,230,.3)" stroke-width="1.2"/>
+      </svg>
+      <div class="m02-caption">78_RUN_PRSET</div>
+    </div>
+
+    <!-- ============ 姿态仪 ============ -->
+    <div class="attitude">
+      <svg viewBox="0 0 260 90" aria-hidden="true">
+        <path d="M22 34Q130 0 238 34" fill="none" stroke="rgba(210,222,235,.5)" stroke-width="1.2"/>
+        <path d="M118 16L130 4L142 16Z" fill="#ff3b30"/>
+        <path d="M130 66L118 80H142Z" fill="#ff3b30"/>
+        <path d="M40 60H220" stroke="rgba(210,222,235,.45)" stroke-width="1"/>
+        <path d="M40 54V66M130 52V68M220 54V66" stroke="rgba(230,238,245,.75)" stroke-width="1.2"/>
+        <path d="M60 70H200" stroke="rgba(210,222,235,.16)" stroke-width="1"/>
+        <text x="10" y="64" class="att-text">L</text>
+        <text x="240" y="64" class="att-text">R</text>
+      </svg>
+    </div>
+    <nav class="att-menu">
+      <span class="on">NAV</span><span>TGT</span><span>SYS</span><span>ENV</span><span>COM</span><span class="pwr">PWR</span>
+    </nav>
+
+    <!-- ============ 右侧诊断 ============ -->
+    <aside class="right-panel">
+      <section class="panel diag">
+        <header><h2>SUIT DIAGNOSTICS</h2><span class="slash">////</span></header>
+        <div class="diag-rows" id="diagRows"></div>
+      </section>
+
+      <section class="panel dist">
+        <header><h2>POWER DISTRIBUTION</h2><span class="slash">////</span></header>
+        <div class="dist-body">
+          <svg class="body-map" viewBox="0 0 120 190" aria-hidden="true">
+            <g fill="none" stroke="#ff9a4a" stroke-width="1.2" opacity=".95">
+              <circle cx="60" cy="18" r="11"/>
+              <path d="M60 29V52M60 52L46 58M60 52L74 58"/>
+              <path d="M50 40L34 64M70 40L86 64"/>
+              <path d="M48 60L44 96L40 120M72 60L76 96L80 120"/>
+              <path d="M44 96L40 130L36 160L36 176M80 96L84 130L88 160L88 176"/>
+              <path d="M36 176H28M88 176H96"/>
+              <path d="M40 130H28L22 158M84 130H96L102 158"/>
+            </g>
+            <g fill="#ff8b3a" opacity=".9">
+              <circle cx="60" cy="52" r="3"/><circle cx="52" cy="64" r="2.4"/><circle cx="68" cy="64" r="2.4"/>
+              <circle cx="44" cy="100" r="2.4"/><circle cx="76" cy="100" r="2.4"/>
+              <circle cx="40" cy="136" r="2.2"/><circle cx="84" cy="136" r="2.2"/>
+              <circle cx="36" cy="166" r="2"/><circle cx="88" cy="166" r="2"/>
+            </g>
+            <path d="M20 10V180M100 10V180" stroke="rgba(255,150,80,.22)" stroke-width=".8"/>
+          </svg>
+          <ul class="dist-list" id="distList"></ul>
+        </div>
+      </section>
+
+      <nav class="tabs" id="tabs">
+        <button class="on" data-tab="comms">COMMS</button>
+        <button data-tab="int">INT</button>
+        <button data-tab="med">MED</button>
+        <button data-tab="util">UTIL</button>
+      </nav>
+
+      <div class="statusbar">
+        <span class="sb-sys">SYS. <b id="sysState">ONLINE</b></span>
+        <span class="sb-msg" id="sysMsg">ALL SYSTEMS NOMINAL</span>
+      </div>
+
+      <div class="coords">
+        <div><span>LAT</span><b>37.7751°N</b></div>
+        <div><span>LON</span><b>122.4194°W</b></div>
+        <div><span>ALT</span><b>28.9M</b></div>
+        <div><span>SPD</span><b>0.0M/S</b></div>
+      </div>
+
+      <div class="gate">
+        <div class="gate-head"><h3>GATE_78DA.89</h3><span>v3.2.7</span></div>
+        <div class="gate-rows">
+          <div><span>BLD:</span> MARK LX</div>
+          <div><span>SN:</span> 78DA-89-4421</div>
+          <div><span>FW:</span> 2.4.1.0</div>
+          <div><span>CHK:</span> A1 - 7789 - 3C</div>
+          <div><span>LAST:</span> <b id="lastBoot">2025-03-14 14:28:04</b></div>
+          <div><span>STATUS:</span> OPERATIONAL</div>
+        </div>
+        <div class="barcode"></div>
+      </div>
+    </aside>
+
+    <!-- ============ 底部提示 ============ -->
+    <div class="hints">
+      DRAG ORBIT &nbsp;·&nbsp; SCROLL ZOOM &nbsp;·&nbsp; CLICK A COMPONENT TO INSPECT &nbsp;·&nbsp;
+      [H] HIDE HUD &nbsp;·&nbsp; [R] RESET VIEW &nbsp;·&nbsp; [1-4] LAYERS &nbsp;·&nbsp; [F] FULL BODY
+    </div>
+
+    <div class="hud-toast" id="toast">LAYER DETACHED</div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

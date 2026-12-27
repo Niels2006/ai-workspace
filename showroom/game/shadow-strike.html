@@ -4324,7 +4324,7 @@ function startGame(){
 
   function updateWeapon(dt){
     if(player.mode === 'melee'){
-      if(mouseL) tryMelee();
+      if(mouseL && document.pointerLockElement) tryMelee();
       elReloadTip.classList.add('hidden');
       return;
     }
@@ -4336,7 +4336,7 @@ function startGame(){
       animateReload(w);
       if(w.reloadT <= 0) finishReload();
     }
-    if(mouseL && w.stats.auto && !player.using) tryFire();
+    if(mouseL && w.stats.auto && !player.using && document.pointerLockElement) tryFire();
     elReloadTip.classList.toggle('hidden', !w.reloading);
   }
 
@@ -4537,6 +4537,7 @@ function startGame(){
     elCross.classList.remove('hidden');
     elUseBar.classList.add('hidden');
     elSupplyHint.classList.add('hidden');
+    elLockHint.classList.add('hidden');
     if(elFlashOverlay) elFlashOverlay.style.opacity = '0';
     elWaveLabel.textContent = '准备中';
     elEnemyLabel.textContent = '敌人 0';
@@ -4550,6 +4551,9 @@ function startGame(){
 
     // 战斗前统一预编译，确保第一次开火不会再触发着色器编译
     precompileEffects();
+
+    // 对局期间压入多条历史记录，防止鼠标侧键/后退手势把整局退回 showroom
+    pushHistoryGuard(6);
 
     lockPointer();
   }
@@ -4566,6 +4570,8 @@ function startGame(){
     elDead.classList.add('hidden');
     elUseBar.classList.add('hidden');
     elSupplyHint.classList.add('hidden');
+    clearTimeout(lockHintTimer);
+    elLockHint.classList.add('hidden');
     wheelHold = null;
     clearTimeout(wheelHoldTimer);
     if(wheelState) closeGearWheel(false);
@@ -5202,7 +5208,28 @@ function startGame(){
     mouseL = mouseR = false;
   });
 
+  // 兜底：页面被系统对话框（如 beforeunload 确认框）、切后台、从缓存恢复打断时，
+  // mouseup 往往派不到页面，mouseL 会卡在 true 变成自动开火。这里统一清空。
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden){ keys = Object.create(null); mouseL = mouseR = false; }
+  });
+  window.addEventListener('pageshow', function(){
+    keys = Object.create(null);
+    mouseL = mouseR = false;
+  });
+  window.addEventListener('focus', function(){
+    // 重新获得焦点时按键状态不可信，清掉让玩家重新按，避免“没按也射”
+    mouseL = mouseR = false;
+  });
+
   document.addEventListener('mousemove', function(e){
+    // 用真实按键位图校正状态：若浏览器/系统吞掉了 mouseup，
+    // e.buttons 仍会如实反映左键已松开，这里立即纠正，
+    // 从根上消除“没按左键却一直自动开火”的情况。
+    if(typeof e.buttons === 'number'){
+      if(mouseL && !(e.buttons & 1)) mouseL = false;
+      if(mouseR && !(e.buttons & 2)) mouseR = false;
+    }
     if(wheelState){ moveGearWheel(e.movementX, e.movementY); return; }
     if(!document.pointerLockElement) return;
     if(!match.active || match.paused || match.over) return;
@@ -5220,16 +5247,21 @@ function startGame(){
 
   document.addEventListener('mousedown', function(e){
     if(!match.active || match.paused || match.over) return;
+    // 对局中屏蔽一切鼠标默认行为：侧键(button 3/4)会触发浏览器后退/前进，
+    // 进而弹出 beforeunload 确认框、打断射击，甚至把 mouseL 卡成“没按也自动开火”。
+    e.preventDefault();
     if(wheelState){
       if(e.button === 2) closeGearWheel(false);   // 轮盘打开时右键取消
       return;
     }
+    // 指针锁一旦丢失（浏览器侧键/手势/系统弹窗都会导致），
+    // 立刻在这次按下时重新锁定，避免“点击画面锁定鼠标”提示挡在准星上影响射击。
+    if(!document.pointerLockElement){ elLockHint.classList.add('hidden'); lockPointer(); return; }
     if(player.mode === 'throw'){
       if(e.button === 0){ mouseL = true; startCook(); }
       else if(e.button === 2){ mouseR = true; cancelThrow(); }
       return;
     }
-    if(!document.pointerLockElement) return;
     if(e.button === 0){
       mouseL = true;
       tryFire();
@@ -5253,16 +5285,31 @@ function startGame(){
 
   document.addEventListener('contextmenu', function(e){ e.preventDefault(); });
 
+  // 拦截中键/侧键点击（auxclick），避免其触发浏览器后退等导航
+  document.addEventListener('auxclick', function(e){ if(match.active) e.preventDefault(); });
+
+  // 捕获阶段再拦一层中键/侧键：中键会开启“自动滚动”小控件并吞掉后续鼠标事件
+  // （导致松开左键的 mouseup 收不到、变成一直自动开火），侧键会触发浏览器后退。
+  ['mousedown','mouseup','auxclick','dblclick'].forEach(function(t){
+    window.addEventListener(t, function(e){
+      if(match.active && (e.button === 1 || e.button === 3 || e.button === 4)) e.preventDefault();
+    }, true);
+  });
+
   // 对局中屏蔽滚轮/触控板横向滑动：浏览器会把它当成“返回上一页”的手势
   window.addEventListener('wheel', function(e){
     if(match.active){ e.preventDefault(); }
   }, {passive:false});
 
+  // 对局中压入多条同文档历史记录：连续按鼠标侧键/触发后退手势时，
+  // 这些记录会被逐个“吸收”，不会一路退回到 showroom 首页。
+  function pushHistoryGuard(n){
+    for(var i = 0; i < n; i++){ try{ history.pushState({ ss:1 }, ''); }catch(e){ break; } }
+  }
+
   // 对局中拦截浏览器后退，避免一局被误触切走
   window.addEventListener('popstate', function(){
-    if(match.active && !match.over){
-      try{ history.pushState({ ss:1 }, ''); }catch(e){}
-    }
+    if(match.active && !match.over){ pushHistoryGuard(3); }
   });
 
   // 对局中屏蔽会关闭/刷新页面的浏览器快捷键（Ctrl+W、Ctrl+R 等）
@@ -5290,8 +5337,24 @@ function startGame(){
     }
   });
 
+  var lockHintTimer = 0;
+
+  // 统一的“点击画面锁定鼠标”提示调度：先隐藏，只有持续未锁定才延迟显示，
+  // 避免这条提示小方块在开火时闪现在准星中间干扰射击。
+  function scheduleLockHint(delay){
+    clearTimeout(lockHintTimer);
+    elLockHint.classList.add('hidden');
+    lockHintTimer = setTimeout(function(){
+      if(match.active && !document.pointerLockElement) elLockHint.classList.remove('hidden');
+    }, delay);
+  }
+
   document.addEventListener('pointerlockchange', function(){
     var locked = document.pointerLockElement === canvas;
+    // 无论锁定还是解锁，鼠标按键状态都已不可信（可能被浏览器 UI 吞掉 mouseup）。
+    // 这里统一清空，防止 mouseL 卡在 true 变成“没按也自动开火”。
+    // 注意：开镜是切换式，由 player.aiming 独立控制，这里不动它。
+    mouseL = mouseR = false;
     if(locked){
       wasLocked = true;
       lockAcquiredAt = performance.now();
@@ -5301,14 +5364,23 @@ function startGame(){
       }
     }else if(wasLocked){
       wasLocked = false;
+      // 指针锁丢失时同样清空按键与开镜，避免按住的鼠标状态残留
+      player.aiming = false;
       // 刚锁定就被系统短暂释放（浏览器焦点/锁定冷却）时不弹暂停，避免开局瞬间被中断
       if(match.active && !match.over && performance.now() - lockAcquiredAt > 1500) pauseGame();
     }
-    elLockHint.classList.toggle('hidden', locked || !match.active);
+    if(locked || !match.active){
+      clearTimeout(lockHintTimer);
+      elLockHint.classList.add('hidden');
+    }else{
+      scheduleLockHint(1200);
+    }
   });
 
   document.addEventListener('pointerlockerror', function(){
-    elLockHint.classList.remove('hidden');
+    // 锁定失败（多见于浏览器锁定冷却期）：先保持隐藏，稍后才提示，
+    // 用户随手点一下画面就能重新锁定，不会立刻闪出小方块。
+    if(match.active) scheduleLockHint(1500);
   });
 
   window.addEventListener('resize', function(){
