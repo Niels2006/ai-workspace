@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>阀门三维解剖图鉴 · Valve Anatomy</title>
+<style>
+:root{
+  --bg:#06090d;
+  --panel-a:rgba(17,25,33,.92);
+  --panel-b:rgba(9,14,19,.90);
+  --line:rgba(96,158,196,.16);
+  --line-hi:rgba(96,158,196,.38);
+  --txt:#cfdae2;
+  --muted:#70838f;
+  --cy:#43d3e0;
+  --cy-dim:rgba(67,211,224,.14);
+  --am:#ffb454;
+  --red:#e2573c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  background:
+    radial-gradient(1100px 640px at 62% -8%, rgba(38,92,124,.28), transparent 68%),
+    radial-gradient(900px 620px at 4% 104%, rgba(16,58,78,.22), transparent 68%),
+    var(--bg);
+  color:var(--txt);
+  font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  user-select:none;
+}
+#stage{position:fixed;inset:0;z-index:0}
+#stage canvas{display:block;width:100%;height:100%;cursor:grab}
+#stage canvas.dragging{cursor:grabbing}
+#stage canvas.hovering{cursor:pointer}
+#stage canvas.operable{cursor:grab}
+#stage canvas.operating{cursor:grabbing}
+
+/* ---------- 顶部 ---------- */
+header{
+  position:fixed;top:0;left:0;right:0;height:66px;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;
+  background:linear-gradient(180deg, rgba(6,9,13,.92), rgba(6,9,13,0));
+  pointer-events:none;
+}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{
+  width:34px;height:34px;border-radius:9px;
+  border:1px solid rgba(67,211,224,.45);
+  background:linear-gradient(150deg, rgba(67,211,224,.20), rgba(67,211,224,.02));
+  display:grid;place-items:center;
+  box-shadow:0 0 22px -6px rgba(67,211,224,.55), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.logo svg{width:18px;height:18px}
+h1{
+  font-size:16px;font-weight:600;letter-spacing:.06em;color:#e8f2f7;
+}
+.sub{
+  font-size:10px;letter-spacing:.24em;color:var(--muted);margin-top:3px;
+  font-family:ui-monospace,Consolas,monospace;
+}
+.status{
+  display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);
+  letter-spacing:.1em;
+  font-family:ui-monospace,Consolas,monospace;
+}
+.status .dot{
+  width:6px;height:6px;border-radius:50%;background:var(--cy);
+  box-shadow:0 0 10px 1px rgba(67,211,224,.9);
+  animation:pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* ---------- 面板通用 ---------- */
+.card{
+  background:linear-gradient(158deg,var(--panel-a),var(--panel-b));
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:12px 13px 13px;
+  backdrop-filter:blur(16px) saturate(1.1);
+  -webkit-backdrop-filter:blur(16px) saturate(1.1);
+  box-shadow:0 22px 46px -26px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.045);
+}
+.card h2{
+  font-size:10px;font-weight:600;letter-spacing:.22em;color:var(--muted);
+  margin-bottom:9px;display:flex;align-items:center;gap:8px;
+  font-family:ui-monospace,Consolas,monospace;
+}
+.card h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+
+#panelLeft,#panelRight{
+  position:fixed;top:84px;z-index:20;
+  display:flex;flex-direction:column;gap:12px;
+  max-height:calc(100vh - 176px);
+  overflow-y:auto;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(96,158,196,.35) transparent;
+  padding-right:2px;
+}
+#panelLeft{left:22px;width:236px}
+#panelRight{right:22px;width:298px}
+#panelLeft::-webkit-scrollbar,#panelRight::-webkit-scrollbar{width:4px}
+#panelLeft::-webkit-scrollbar-thumb,#panelRight::-webkit-scrollbar-thumb{background:rgba(96,158,196,.25);border-radius:2px}
+
+/* ---------- 阀门选择 ---------- */
+.valve-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.valve-tab{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  width:100%;text-align:center;
+  padding:8px 3px 7px;border-radius:9px;cursor:pointer;
+  border:1px solid transparent;
+  background:rgba(255,255,255,.018);
+  color:var(--txt);font-family:inherit;
+  transition:background .18s, border-color .18s, transform .18s;
+}
+.valve-tab:hover{background:rgba(67,211,224,.07);border-color:rgba(67,211,224,.18)}
+.valve-tab.active{
+  border-color:rgba(67,211,224,.5);
+  background:linear-gradient(160deg, rgba(67,211,224,.16), rgba(67,211,224,.03));
+  box-shadow:0 0 24px -12px rgba(67,211,224,.9), inset 0 0 0 1px rgba(67,211,224,.06);
+}
+.valve-tab svg{width:23px;height:23px;flex:none;stroke:rgba(170,196,210,.72);fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;transition:stroke .18s}
+.valve-tab.active svg{stroke:var(--cy)}
+.valve-tab b{display:block;font-size:11.5px;font-weight:600;letter-spacing:.02em;line-height:1.2}
+.valve-tab small{display:block;font-size:7.5px;color:var(--muted);letter-spacing:.05em;margin-top:1px;font-family:ui-monospace,Consolas,monospace}
+.valve-tab.active b{color:#eaf7fa}
+
+/* ---------- 参数表 ---------- */
+.specs{display:flex;flex-direction:column;gap:0}
+.spec-row{
+  display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  padding:4.5px 0;border-bottom:1px dashed rgba(96,158,196,.12);
+  font-size:11.5px;
+}
+.spec-row:last-child{border-bottom:none;padding-bottom:0}
+.spec-row span{color:var(--muted);flex:0 0 auto}
+.spec-row b{font-weight:500;color:#dbe9f0;text-align:right;font-size:11px;
+  font-family:ui-monospace,Consolas,monospace;letter-spacing:.02em}
+
+/* ---------- 右侧部件卡 ---------- */
+.part-head{display:flex;align-items:baseline;gap:8px;margin-bottom:9px;flex-wrap:wrap}
+.part-head h3{font-size:14.5px;font-weight:600;letter-spacing:.04em;color:#eaf6fa}
+.part-head em{
+  font-style:normal;font-size:9.5px;letter-spacing:.14em;color:var(--cy);
+  font-family:ui-monospace,Consolas,monospace;
+  padding:2px 6px;border-radius:4px;background:var(--cy-dim);
+}
+.part-desc{font-size:12px;line-height:1.78;color:#a8bcc8}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.tag{
+  font-size:10px;padding:3px 7px;border-radius:5px;
+  border:1px solid rgba(96,158,196,.22);color:#8fa9b8;
+  background:rgba(96,158,196,.06);
+  font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em;
+}
+.principles{display:flex;flex-direction:column;gap:9px}
+.principles p{font-size:12px;line-height:1.8;color:#a2b6c2}
+.principles p b{color:#d3e6ee;font-weight:600}
+.flow-tag{
+  display:inline-flex;align-items:center;gap:6px;font-size:10px;
+  color:var(--cy);letter-spacing:.1em;font-family:ui-monospace,Consolas,monospace;
+}
+.flow-tag i{width:16px;height:1px;background:var(--cy);display:block;position:relative}
+.flow-tag i::after{content:"";position:absolute;right:0;top:-2px;border:2.5px solid transparent;border-left-color:var(--cy)}
+
+/* ---------- 底部控制 ---------- */
+#dock{
+  position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;
+  display:flex;align-items:center;gap:16px;
+  padding:11px 16px;
+  background:linear-gradient(158deg,var(--panel-a),var(--panel-b));
+  border:1px solid var(--line);border-radius:14px;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:0 24px 50px -22px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.05);
+  flex-wrap:wrap;justify-content:center;
+}
+.gauge{display:flex;align-items:center;gap:11px}
+.gauge .lab{
+  font-size:9.5px;letter-spacing:.2em;color:var(--muted);
+  font-family:ui-monospace,Consolas,monospace;
+}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:132px;height:3px;border-radius:2px;
+  background:linear-gradient(90deg,var(--cy) 0%,var(--cy) 100%,rgba(96,158,196,.2) 100%);
+  outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:13px;height:13px;border-radius:50%;
+  background:#0a1219;border:2px solid var(--cy);
+  box-shadow:0 0 12px rgba(67,211,224,.8);cursor:grab;
+}
+input[type=range]::-moz-range-thumb{
+  width:13px;height:13px;border:2px solid var(--cy);border-radius:50%;
+  background:#0a1219;box-shadow:0 0 12px rgba(67,211,224,.8);
+}
+.readout{
+  font-size:12px;width:44px;text-align:right;color:var(--cy);
+  font-family:ui-monospace,Consolas,monospace;letter-spacing:.03em;
+  font-variant-numeric:tabular-nums;
+}
+.sep{width:1px;height:26px;background:var(--line)}
+.tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.btn{
+  font-family:inherit;font-size:11px;letter-spacing:.04em;
+  padding:7px 11px;border-radius:8px;cursor:pointer;
+  color:#a9bdc9;background:rgba(255,255,255,.028);
+  border:1px solid rgba(96,158,196,.18);
+  transition:.16s;white-space:nowrap;
+}
+.btn:hover{color:#e2f4f8;border-color:rgba(67,211,224,.45);background:rgba(67,211,224,.09)}
+.btn.on{
+  color:#061418;background:linear-gradient(180deg,#5fe0ec,#33b6c6);
+  border-color:rgba(67,211,224,.8);font-weight:600;
+  box-shadow:0 0 18px -4px rgba(67,211,224,.75);
+}
+.btn.ghost:hover{color:#ffd9a3;border-color:rgba(255,180,84,.5);background:rgba(255,180,84,.08)}
+
+/* ---------- 3D 部件标签 ---------- */
+#labels{position:fixed;inset:0;z-index:12;pointer-events:none;overflow:hidden}
+.lbl{
+  position:absolute;transform:translate(-50%,-50%);
+  display:flex;align-items:center;gap:5px;
+  font-size:10.5px;letter-spacing:.05em;color:#cfe7ee;
+  padding:3px 7px 3px 6px;border-radius:5px;
+  background:rgba(8,16,22,.82);
+  border:1px solid rgba(67,211,224,.3);
+  white-space:nowrap;
+  box-shadow:0 4px 14px -8px #000;
+  transition:opacity .2s;
+  font-family:ui-monospace,Consolas,monospace;
+}
+.lbl::before{
+  content:"";width:4px;height:4px;border-radius:50%;background:var(--cy);
+  box-shadow:0 0 6px var(--cy);
+}
+.lbl.hide{opacity:0}
+
+/* ---------- 提示 ---------- */
+#hint{
+  position:fixed;left:50%;bottom:126px;transform:translateX(-50%);z-index:11;
+  font-size:10.5px;letter-spacing:.12em;color:rgba(120,145,160,.75);
+  pointer-events:none;text-align:center;
+  font-family:ui-monospace,Consolas,monospace;
+  transition:opacity .6s;
+}
+
+/* ---------- 加载 ---------- */
+#boot{
+  position:fixed;inset:0;z-index:100;display:grid;place-items:center;
+  background:var(--bg);transition:opacity .5s;
+}
+#boot .box{text-align:center}
+#boot .ring{
+  width:38px;height:38px;margin:0 auto 16px;border-radius:50%;
+  border:2px solid rgba(67,211,224,.16);border-top-color:var(--cy);
+  animation:spin 1s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+#boot p{font-size:10px;letter-spacing:.3em;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+#boot.done{opacity:0;pointer-events:none}
+
+@media (max-width:1200px){
+  #panelLeft{width:206px}
+  #panelRight{width:262px}
+  .part-desc,.principles p{font-size:11.5px}
+}
+@media (max-width:920px){
+  header{padding:0 16px}
+  .status{display:none}
+  #panelLeft{left:12px;top:76px;width:170px;gap:10px}
+  #panelRight{right:12px;top:76px;width:200px;gap:10px}
+  #dock{bottom:12px;gap:10px;padding:9px 12px}
+  input[type=range]{width:92px}
+  .part-desc,.principles p{font-size:11px;line-height:1.65}
+  .spec-row{font-size:10.5px}
+  .spec-row b{font-size:10px}
+  h1{font-size:14px}
+}
+</style>
+</head>
+<body>
+
+<div id="stage"></div>
+<div id="labels"></div>
+
+<header>
+  <div class="brand">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#43d3e0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="13" r="4.6"/>
+        <path d="M2.5 13h4.9M16.6 13h4.9M12 8.4V3.6h6"/>
+        <circle cx="12" cy="3.6" r="1.1" fill="#43d3e0" stroke="none"/>
+      </svg>
+    </div>
+    <div>
+      <h1>阀门三维解剖图鉴</h1>
+      <div class="sub">VALVE ANATOMY · INTERACTIVE 3D</div>
+    </div>
+  </div>
+  <div class="status"><span class="dot"></span>REAL-TIME RENDER</div>
+</header>
+
+<aside id="panelLeft">
+  <section class="card">
+    <h2>阀门类型</h2>
+    <div class="valve-list" id="valveList">
+      <button class="valve-tab active" data-valve="ball">
+        <svg viewBox="0 0 32 32">
+          <rect x="1.5" y="15" width="7" height="6" rx="1.2"/>
+          <rect x="23.5" y="15" width="7" height="6" rx="1.2"/>
+          <circle cx="16" cy="18" r="6.2"/>
+          <path d="M16 11.8V6h7.5"/>
+        </svg>
+        <span><b>球阀</b><small>BALL</small></span>
+      </button>
+      <button class="valve-tab" data-valve="gate">
+        <svg viewBox="0 0 32 32">
+          <rect x="1.5" y="15" width="29" height="6" rx="1.2"/>
+          <rect x="12" y="8" width="8" height="13" rx="1.2"/>
+          <path d="M16 8V3.5"/>
+          <circle cx="16" cy="5" r="2.6"/>
+        </svg>
+        <span><b>闸阀</b><small>GATE</small></span>
+      </button>
+      <button class="valve-tab" data-valve="butterfly">
+        <svg viewBox="0 0 32 32">
+          <rect x="1.5" y="12.5" width="5" height="11" rx="1.2"/>
+          <rect x="25.5" y="12.5" width="5" height="11" rx="1.2"/>
+          <rect x="8" y="13.5" width="16" height="9" rx="1.2"/>
+          <ellipse cx="16" cy="18" rx="3.6" ry="5.4" transform="rotate(-22 16 18)"/>
+          <path d="M16 12.6V6.5"/>
+        </svg>
+        <span><b>蝶阀</b><small>BUTTERFLY</small></span>
+      </button>
+      <button class="valve-tab" data-valve="globe">
+        <svg viewBox="0 0 32 32">
+          <rect x="1.5" y="12.5" width="6" height="7" rx="1.2"/>
+          <rect x="24.5" y="12.5" width="6" height="7" rx="1.2"/>
+          <circle cx="16" cy="16" r="6.6"/>
+          <path d="M16 9.4V4.5"/>
+          <circle cx="16" cy="6.2" r="3"/>
+        </svg>
+        <span><b>截止阀</b><small>GLOBE</small></span>
+      </button>
+      <button class="valve-tab" data-valve="check">
+        <svg viewBox="0 0 32 32">
+          <rect x="1.5" y="16.5" width="29" height="6" rx="1.2"/>
+          <path d="M8.5 16.5a9 8.5 0 0 1 15 0"/>
+          <path d="M12.5 18.5l6 7.5"/>
+        </svg>
+        <span><b>止回阀</b><small>CHECK</small></span>
+      </button>
+      <button class="valve-tab" data-valve="safety">
+        <svg viewBox="0 0 32 32">
+          <rect x="11.5" y="25" width="9" height="4.5" rx="1"/>
+          <rect x="12.5" y="16" width="7" height="9" rx="1.2"/>
+          <path d="M16 16V10"/>
+          <path d="M12 14.5h8M12 11.5h8M12 8h8"/>
+          <path d="M19 20h8v6"/>
+        </svg>
+        <span><b>安全阀</b><small>SAFETY</small></span>
+      </button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>技术参数</h2>
+    <div class="specs" id="specs"></div>
+  </section>
+</aside>
+
+<aside id="panelRight">
+  <section class="card">
+    <div class="part-head">
+      <h3 id="partName">整体结构</h3>
+      <em id="partEn">OVERVIEW</em>
+    </div>
+    <p class="part-desc" id="partDesc"></p>
+    <div class="tags" id="partTags"></div>
+  </section>
+
+  <section class="card">
+    <h2>工作原理</h2>
+    <div class="principles" id="principles"></div>
+  </section>
+</aside>
+
+<footer id="dock">
+  <div class="gauge">
+    <span class="lab">开度</span>
+    <input type="range" id="openRange" min="0" max="100" value="100" step="1">
+    <span class="readout" id="openVal">100%</span>
+  </div>
+  <div class="sep"></div>
+  <div class="tools">
+    <button class="btn ghost" id="btnClose">全关</button>
+    <button class="btn ghost" id="btnOpen">全开</button>
+    <button class="btn" id="btnSection">剖视</button>
+    <button class="btn" id="btnExplode">拆开</button>
+    <button class="btn" id="btnLabels">标注</button>
+    <button class="btn" id="btnSpin">旋转</button>
+    <button class="btn" id="btnReset">复位</button>
+  </div>
+</footer>
+
+<div id="hint">拖动手柄/手轮可直接开关阀门 · 拖拽空白处旋转 · 滚轮缩放 · 点击部件查看结构</div>
+
+<div id="boot"><div class="box"><div class="ring"></div><p>LOADING GEOMETRY</p></div></div>
+
+<script src="lib/three.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
